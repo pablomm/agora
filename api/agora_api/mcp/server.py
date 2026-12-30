@@ -9,6 +9,7 @@ import functools
 from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 
+from agora_api.mcp.investigation_tools import register_investigation_tools
 from agora_api.services import catalog, classifications, data, downloads, entities
 
 INSTRUCTIONS = """\
@@ -261,3 +262,13 @@ def download_dataset(
         "attribution": license_.get("attribution"),
         "license": license_.get("id"),
     }
+
+
+_investigation_tools = register_investigation_tools(tool)
+search_investigation = _investigation_tools["search_investigation"]
+get_investigation_dossier = _investigation_tools["get_investigation_dossier"]
+explore_weak_links = _investigation_tools["explore_weak_links"]
+list_investigation_alerts = _investigation_tools["list_investigation_alerts"]
+get_alert_detail = _investigation_tools["get_alert_detail"]
+run_investigation_agents = _investigation_tools["run_investigation_agents"]
+investigate_alert_online = _investigation_tools["investigate_alert_online"]

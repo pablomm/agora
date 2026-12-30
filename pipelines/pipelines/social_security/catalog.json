@@ -1,0 +1,246 @@
+{
+  "$comment": "Catalogue entries provided by the social_security pipeline (TGSS affiliates and INSS contributory pensions), to be ingested into the Agora catalogue. Run details are in each dataset's meta.json.",
+  "dimensions": [
+    {
+      "id": "ss_regime",
+      "label": {"es": "Régimen de afiliación", "en": "Social Security regime"},
+      "values": {
+        "total": "Total",
+        "general": "Régimen General",
+        "self_employed": "Autónomos (RETA)",
+        "agriculture": "Sistema Especial Agrario",
+        "domestic": "Sistema Especial del Hogar",
+        "sea": "Régimen Especial del Mar",
+        "coal": "Minería del Carbón"
+      },
+      "order": [
+        "total",
+        "general",
+        "self_employed",
+        "agriculture",
+        "domestic",
+        "sea",
+        "coal"
+      ]
+    },
+    {
+      "id": "pension_measure",
+      "label": {"es": "Medida", "en": "Measure"},
+      "values": {
+        "pensions_count": "Pensiones en vigor",
+        "pensions_total_eur": "Importe mensual total (€)",
+        "mean_pension_eur": "Pensión media mensual (€/mes)"
+      },
+      "order": [
+        "pensions_count",
+        "pensions_total_eur",
+        "mean_pension_eur"
+      ]
+    }
+  ],
+  "datasets": [
+    {
+      "id": "ss_affiliates",
+      "title": "Afiliados a la Seguridad Social por municipio y régimen (TGSS)",
+      "description": {
+        "es": "Afiliados en alta laboral en la Seguridad Social el último día de cada mes, en total y por régimen (Régimen General, Autónomos RETA, Sistemas Especiales Agrario y del Hogar, Mar y Minería del Carbón), desde enero de 2024. Mide el empleo afiliado en el municipio del centro de trabajo o de alta del trabajador.",
+        "en": "Social Security affiliates on the last day of each month, in total and by regime (General, Self-employed RETA, Special Agricultural and Domestic Systems, Sea, and Coal Mining), since January 2024. Measures registered employment by municipality."
+      },
+      "processing": {
+        "es": "De los ficheros Excel mensuales de la Tesorería General de la Seguridad Social (TGSS). Las celdas de régimen ocultas por secreto estadístico (<5 afiliados) se omiten sin imputar. En los municipios con algún régimen <5, la TGSS publica el total como cota inferior exacta (>=N, suma de los regímenes visibles más 1 por cada celda <5): esos totales se conservan con valor N y origin = lower_bound para mantener cobertura municipal completa sin estimar cifras ocultas. Provincias y España son los totales oficiales publicados por la TGSS (incluyendo afiliados no distribuidos por municipio); cuando una única provincia tiene <5 en un régimen se deduce exactamente por diferencia con el total nacional (origin = derived). Las comunidades autónomas se suman desde las provincias.",
+        "en": "From the General Treasury of Social Security (TGSS) monthly Excel workbooks. Individual regime cells masked for statistical secrecy (<5 affiliates) are omitted without imputation. Where a municipality has any <5 regime cell, TGSS publishes the total as an exact lower bound (>=N, sum of known regimes plus 1 per <5 cell): these totals are stored as N with origin = lower_bound to preserve full municipal coverage without guessing hidden counts. Provinces and Spain keep TGSS's official published totals (which include affiliates not assigned to a municipality); when a single province is masked in a regime, its exact count is derived from the national total minus the other 51 provinces (origin = derived). Autonomous communities are summed from provinces."
+      },
+      "keywords": {
+        "es": ["Seguridad Social", "afiliados", "empleo", "autónomos", "RETA", "TGSS", "mensual"],
+        "en": ["Social Security", "affiliates", "employment", "self-employed", "TGSS", "monthly"]
+      },
+      "publisher": {"name": "TGSS (Seguridad Social)", "url": "https://www.seg-social.es"},
+      "source": {
+        "kind": "tgss_excel",
+        "operation": "Afiliación último día del mes por municipio y régimen",
+        "url": "https://www.seg-social.es/wps/portal/wss/internet/EstadisticasPresupuestosEstudios/Estadisticas/EST8/EST10/EST305/c43ad8ea-fe79-4329-ac8e-e5758f3c4d7a/6609c55f-65e4-4e64-b1ab-8917fce27a84"
+      },
+      "license": {
+        "id": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Elaboración propia con datos de la Tesorería General de la Seguridad Social (TGSS), www.seg-social.es"
+      },
+      "measure": {"id": "ss_affiliates", "unit": "afiliados", "aggregation": "sum"},
+      "dimensions": ["ss_regime"],
+      "base_level": "municipality",
+      "levels": ["municipality", "province", "autonomous_community", "country"],
+      "periods": "2024-01 – 2026-11, monthly",
+      "validity": {"kind": "monthly", "as_of": "last day of the month"},
+      "output": "processed/social_security/ss_affiliates/{level}.parquet"
+    },
+    {
+      "id": "ss_pensions",
+      "title": "Pensiones contributivas en vigor e importe medio mensual por municipio (INSS)",
+      "description": {
+        "es": "Número de pensiones contributivas de la Seguridad Social en vigor, importe mensual total en euros y pensión media mensual por municipio, cada trimestre (enero, abril, julio y octubre) desde octubre de 2021. Incluye todas las provincias españolas, País Vasco y Navarra incluidos, según el municipio de residencia declarado por el titular.",
+        "en": "Contributory Social Security pensions in force, total monthly expenditure in euros and mean monthly pension by municipality, quarterly (January, April, July and October) since October 2021. Covers all 52 Spanish provinces including the Basque Country and Navarre, based on the beneficiary's declared residence."
+      },
+      "processing": {
+        "es": "De los ficheros Excel trimestrales del Instituto Nacional de la Seguridad Social (INSS), leyendo las 52 hojas provinciales. Los municipios ocultos por secreto estadístico ('S.E.', menos de 5 pensiones o celdas complementarias) y los residentes en el extranjero o de municipio desconocido se omiten sin imputar. El número de pensiones y el importe mensual total se agregan de municipio a provincia, comunidad autónoma y España, y la pensión media exacta (importe / pensiones) se calcula en cada nivel territorial. Las ediciones de 2021–2023 (sin código INE en el Excel) se enlazan determinísticamente mediante la tabla de nombres 2024–2025 del propio INSS y el nomenclátor municipal.",
+        "en": "From the National Social Security Institute (INSS) quarterly Excel workbooks, parsing all 52 provincial sheets. Municipalities suppressed for statistical secrecy ('S.E.', under 5 pensions or complementary cells), unknown municipalities and residents abroad are omitted without imputation. Additive pension counts and total monthly euros are rolled up from municipality to province, autonomous community and country, and exact mean monthly pensions (total EUR / count) are computed at every level. Editions from 2021–2023 (published with names only) are deterministically matched to 5-digit INE codes via INSS's 2024–2025 naming table and the municipal gazetteer."
+      },
+      "keywords": {
+        "es": ["pensiones", "pensión media", "jubilación", "INSS", "Seguridad Social", "renta", "trimestral"],
+        "en": ["pensions", "mean pension", "retirement", "INSS", "Social Security", "income", "quarterly"]
+      },
+      "publisher": {"name": "INSS (Seguridad Social)", "url": "https://www.seg-social.es"},
+      "source": {
+        "kind": "inss_excel",
+        "operation": "Pensiones contributivas en vigor según municipio (trimestral)",
+        "url": "https://www.seg-social.es/wps/portal/wss/internet/EstadisticasPresupuestosEstudios/Estadisticas/EST23/2575"
+      },
+      "license": {
+        "id": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Elaboración propia con datos del Instituto Nacional de la Seguridad Social (INSS), www.seg-social.es"
+      },
+      "measure": {"id": "ss_pensions", "unit": "pensiones, € o €/mes", "aggregation": "none"},
+      "dimensions": ["pension_measure"],
+      "base_level": "municipality",
+      "levels": ["municipality", "province", "autonomous_community", "country"],
+      "periods": "2021-10 – 2025-01, quarterly (January, April, July, October)",
+      "validity": {"kind": "monthly", "as_of": "first day of the quarter"},
+      "output": "processed/social_security/ss_pensions/{level}.parquet"
+    }
+  ],
+  "variables": [
+    {
+      "id": "ss_affiliates",
+      "topic": "employment",
+      "label": {"es": "Afiliados a la Seguridad Social", "en": "Social Security affiliates"},
+      "description": {
+        "es": "Personas afiliadas en alta laboral en la Seguridad Social el último día del mes, en total o por régimen (General, Autónomos RETA, Agrario, Hogar, Mar y Carbón). En municipios con algún régimen menor de 5 afiliados, el total refleja la cota inferior publicada por la TGSS y las celdas <5 se omiten.",
+        "en": "People registered as active Social Security affiliates on the last day of the month, in total or by regime (General, Self-employed RETA, Agriculture, Domestic, Sea and Coal). In municipalities with any regime below 5, the total reflects TGSS's published lower bound and <5 cells are omitted."
+      },
+      "unit": "afiliados",
+      "kind": "count",
+      "options": [
+        {
+          "dimension": "ss_regime",
+          "control": "select",
+          "values": [
+            "total",
+            "general",
+            "self_employed",
+            "agriculture",
+            "domestic",
+            "sea",
+            "coal"
+          ],
+          "default": "total"
+        }
+      ],
+      "facets": [
+        {
+          "id": "tgss",
+          "label": {"es": "TGSS (Seguridad Social)", "en": "TGSS (Social Security)"},
+          "dataset": "ss_affiliates",
+          "numerator": {"ss_regime": "$ss_regime"}
+        }
+      ]
+    },
+    {
+      "id": "ss_self_employed_share",
+      "topic": "employment",
+      "label": {"es": "Proporción de autónomos sobre afiliados", "en": "Self-employed share of affiliates"},
+      "description": {
+        "es": "Porcentaje de afiliados en el Régimen Especial de Trabajadores Autónomos (RETA) sobre el total de afiliados a la Seguridad Social el último día del mes.",
+        "en": "Percentage of Social Security affiliates enrolled in the self-employed regime (RETA) over total affiliates on the last day of the month."
+      },
+      "unit": "%",
+      "kind": "ratio",
+      "scale": 100,
+      "facets": [
+        {
+          "id": "tgss",
+          "label": {"es": "TGSS (Seguridad Social)", "en": "TGSS (Social Security)"},
+          "dataset": "ss_affiliates",
+          "numerator": {"ss_regime": "self_employed"},
+          "denominator": {"ss_regime": "total"}
+        }
+      ]
+    },
+    {
+      "id": "ss_affiliates_rate",
+      "topic": "employment",
+      "label": {"es": "Afiliados a la Seguridad Social sobre población", "en": "Social Security affiliates per 100 residents"},
+      "description": {
+        "es": "Afiliados a la Seguridad Social el último día del mes por cada 100 habitantes (cifras oficiales de población del mismo año o último disponible). Como la afiliación se imputa al municipio del centro de trabajo, los polos laborales pueden superar el 50 % o incluso el 100 % de sus residentes.",
+        "en": "Social Security affiliates on the last day of the month per 100 residents (official population of the same or latest available year). Because affiliation is recorded at the workplace municipality, employment hubs can exceed 50% or even 100% of their resident population."
+      },
+      "unit": "%",
+      "kind": "ratio",
+      "scale": 100,
+      "options": [
+        {
+          "dimension": "ss_regime",
+          "control": "select",
+          "values": [
+            "total",
+            "general",
+            "self_employed",
+            "agriculture",
+            "domestic",
+            "sea",
+            "coal"
+          ],
+          "default": "total"
+        }
+      ],
+      "facets": [
+        {
+          "id": "tgss",
+          "label": {"es": "TGSS (Seguridad Social)", "en": "TGSS (Social Security)"},
+          "dataset": "ss_affiliates",
+          "numerator": {"ss_regime": "$ss_regime"},
+          "denominator": {"dataset": "population_official", "filter": {"sex": "total"}}
+        }
+      ]
+    },
+    {
+      "id": "pensions_mean",
+      "topic": "income",
+      "label": {"es": "Pensión media mensual", "en": "Mean monthly pension"},
+      "description": {
+        "es": "Importe medio mensual (en euros) de las pensiones contributivas de la Seguridad Social en vigor, calculado como importe mensual total dividido entre el número de pensiones en cada nivel territorial (INSS, trimestral).",
+        "en": "Mean monthly amount (in euros) of contributory Social Security pensions in force, computed as total monthly expenditure divided by the number of pensions at every territorial level (INSS, quarterly)."
+      },
+      "unit": "€/mes",
+      "kind": "ratio",
+      "scale": 1,
+      "facets": [
+        {
+          "id": "inss",
+          "label": {"es": "INSS (Seguridad Social)", "en": "INSS (Social Security)"},
+          "dataset": "ss_pensions",
+          "numerator": {"pension_measure": "pensions_total_eur"},
+          "denominator": {"pension_measure": "pensions_count"}
+        }
+      ]
+    },
+    {
+      "id": "pensions_count",
+      "topic": "income",
+      "label": {"es": "Pensiones contributivas en vigor", "en": "Contributory pensions in force"},
+      "description": {
+        "es": "Número de pensiones contributivas de la Seguridad Social en vigor (jubilación, viudedad, incapacidad permanente, orfandad y favor de familiares) por municipio de residencia del titular (INSS, trimestral).",
+        "en": "Number of contributory Social Security pensions in force (retirement, widowhood, permanent disability, orphanhood and family dependents) by beneficiary's municipality of residence (INSS, quarterly)."
+      },
+      "unit": "pensiones",
+      "kind": "count",
+      "facets": [
+        {
+          "id": "inss",
+          "label": {"es": "INSS (Seguridad Social)", "en": "INSS (Social Security)"},
+          "dataset": "ss_pensions",
+          "numerator": {"pension_measure": "pensions_count"}
+        }
+      ]
+    }
+  ]
+}

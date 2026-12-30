@@ -1,0 +1,498 @@
+{
+  "$comment": "Catalogue entries for INE Urban Indicators (Urban Audit, 2026 edition). Split by indicator group so each dataset's periods match its own data coverage. Reuses existing topics (`demography`, `geography`, `mobility`, `housing`, `security`) and dimension (`sex`).",
+  "dimensions": [
+    {
+      "id": "urban_indicator",
+      "label": {"es": "Indicador urbano", "en": "Urban indicator"},
+      "values": {
+        "life_expectancy": "Esperanza de vida al nacer",
+        "fertility_rate": "Número medio de hijos por mujer",
+        "land_use_residential_continuous": "Tejido urbano residencial continuo",
+        "land_use_residential_discontinuous": "Tejido urbano residencial discontinuo",
+        "land_use_industrial_commercial": "Industrial, comercial y dotacional",
+        "land_use_transport": "Infraestructuras de transporte",
+        "land_use_other_artificial": "Otras zonas artificiales",
+        "land_use_green_urban": "Zonas verdes urbanas, deportivas y de ocio",
+        "land_use_agricultural": "Zonas agrícolas",
+        "land_use_natural": "Zonas naturales",
+        "commute_car": "En coche",
+        "commute_public_transport": "En transporte público",
+        "commute_walk": "A pie",
+        "commute_duration": "Duración media del desplazamiento al trabajo",
+        "housing_price_m2": "Vivienda total (€/m²)",
+        "housing_price_flat_m2": "Piso (€/m²)",
+        "housing_price_house_m2": "Vivienda unifamiliar (€/m²)",
+        "rent_monthly_median": "Mediana mensual",
+        "rent_monthly_mean": "Media mensual",
+        "rent_monthly_q1": "Primer cuartil mensual",
+        "rent_monthly_q3": "Tercer cuartil mensual",
+        "crime_total": "Total infracciones penales",
+        "crime_theft_robbery": "Robos y hurtos",
+        "crime_sexual": "Delitos contra la libertad sexual"
+      },
+      "order": [
+        "life_expectancy",
+        "fertility_rate",
+        "land_use_residential_continuous",
+        "land_use_residential_discontinuous",
+        "land_use_industrial_commercial",
+        "land_use_transport",
+        "land_use_other_artificial",
+        "land_use_green_urban",
+        "land_use_agricultural",
+        "land_use_natural",
+        "commute_car",
+        "commute_public_transport",
+        "commute_walk",
+        "commute_duration",
+        "housing_price_m2",
+        "housing_price_flat_m2",
+        "housing_price_house_m2",
+        "rent_monthly_median",
+        "rent_monthly_mean",
+        "rent_monthly_q1",
+        "rent_monthly_q3",
+        "crime_total",
+        "crime_theft_robbery",
+        "crime_sexual"
+      ]
+    }
+  ],
+  "datasets": [
+    {
+      "id": "urban_life_expectancy",
+      "title": "Indicadores Urbanos: esperanza de vida al nacer por sexo",
+      "description": {
+        "es": "Esperanza de vida al nacer por sexo en las principales ciudades españolas (131 municipios, 2015–2023) y España (2012–2023), según Indicadores Urbanos (Urban Audit, edición 2026) del INE.",
+        "en": "Life expectancy at birth by sex for major Spanish cities (131 municipalities, 2015–2023) and Spain (2012–2023), from INE Urban Indicators (Urban Audit, 2026 edition)."
+      },
+      "processing": {
+        "es": "De la tabla 69329 de Indicadores Urbanos del INE, contrastada con la tabla nacional 69308 (0 discrepancias). Nombres municipales enlazados a códigos INE de 5 dígitos.",
+        "en": "From INE Urban Indicators table 69329, verified against national table 69308 (0 mismatches). Municipality names matched to 5-digit INE codes."
+      },
+      "keywords": {
+        "es": ["indicadores urbanos", "Urban Audit", "esperanza de vida", "longevidad"],
+        "en": ["urban indicators", "Urban Audit", "life expectancy", "longevity"]
+      },
+      "publisher": {"name": "INE", "url": "https://www.ine.es"},
+      "source": {"kind": "ine_table", "operation": "Indicadores Urbanos (Urban Audit)", "tables": [69329]},
+      "license": {
+        "id": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "terms_url": "https://ine.es/dyngs/AYU/index.htm?cid=125",
+        "attribution": "Elaboración propia con datos extraídos del sitio web del INE: www.ine.es"
+      },
+      "measure": {"id": "urban_life_expectancy", "unit": "años", "aggregation": "none"},
+      "dimensions": ["urban_indicator", "sex"],
+      "base_level": "municipality",
+      "levels": ["municipality", "country"],
+      "periods": "2012–2023 (municipalities 2015–2023)",
+      "validity": {"kind": "yearly", "as_of": "reference year"},
+      "output": "processed/urban_indicators/urban_life_expectancy/{level}.parquet"
+    },
+    {
+      "id": "urban_fertility",
+      "title": "Indicadores Urbanos: número medio de hijos por mujer",
+      "description": {
+        "es": "Indicador coyuntural de fecundidad (número medio de hijos por mujer) en las principales ciudades españolas (131 municipios, 2016–2024) y España (2012–2024), según Indicadores Urbanos del INE.",
+        "en": "Total fertility rate (mean children per woman) for major Spanish cities (131 municipalities, 2016–2024) and Spain (2012–2024), from INE Urban Indicators."
+      },
+      "processing": {
+        "es": "De la tabla 69329 de Indicadores Urbanos del INE, contrastada con la tabla nacional 69308 (0 discrepancias).",
+        "en": "From INE Urban Indicators table 69329, verified against national table 69308 (0 mismatches)."
+      },
+      "keywords": {
+        "es": ["indicadores urbanos", "Urban Audit", "fecundidad", "hijos por mujer", "natalidad"],
+        "en": ["urban indicators", "Urban Audit", "fertility", "children per woman"]
+      },
+      "publisher": {"name": "INE", "url": "https://www.ine.es"},
+      "source": {"kind": "ine_table", "operation": "Indicadores Urbanos (Urban Audit)", "tables": [69329]},
+      "license": {
+        "id": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "terms_url": "https://ine.es/dyngs/AYU/index.htm?cid=125",
+        "attribution": "Elaboración propia con datos extraídos del sitio web del INE: www.ine.es"
+      },
+      "measure": {"id": "urban_fertility", "unit": "hijos por mujer", "aggregation": "none"},
+      "dimensions": ["urban_indicator", "sex"],
+      "base_level": "municipality",
+      "levels": ["municipality", "country"],
+      "periods": "2012–2024 (municipalities 2016–2024)",
+      "validity": {"kind": "yearly", "as_of": "reference year"},
+      "output": "processed/urban_indicators/urban_fertility/{level}.parquet"
+    },
+    {
+      "id": "urban_land_use",
+      "title": "Indicadores Urbanos: usos del suelo urbano (2014)",
+      "description": {
+        "es": "Distribución porcentual de la superficie municipal por uso del suelo (tejido residencial continuo y discontinuo, zonas verdes urbanas, industrial/comercial, transporte, agrícola y natural) en 126 ciudades y España (2014), según Indicadores Urbanos del INE.",
+        "en": "Percentage breakdown of municipal area by land use (continuous/discontinuous residential, urban green space, industrial/commercial, transport, agricultural and natural) across 126 cities and Spain (2014), from INE Urban Indicators."
+      },
+      "processing": {
+        "es": "De la tabla 69333 de Indicadores Urbanos del INE, contrastada con la tabla nacional 69312 (0 discrepancias).",
+        "en": "From INE Urban Indicators table 69333, verified against national table 69312 (0 mismatches)."
+      },
+      "keywords": {
+        "es": ["indicadores urbanos", "usos del suelo", "zonas verdes", "urbanismo"],
+        "en": ["urban indicators", "land use", "urban green space", "urban planning"]
+      },
+      "publisher": {"name": "INE", "url": "https://www.ine.es"},
+      "source": {"kind": "ine_table", "operation": "Indicadores Urbanos (Urban Audit)", "tables": [69333]},
+      "license": {
+        "id": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "terms_url": "https://ine.es/dyngs/AYU/index.htm?cid=125",
+        "attribution": "Elaboración propia con datos extraídos del sitio web del INE: www.ine.es"
+      },
+      "measure": {"id": "urban_land_use", "unit": "%", "aggregation": "none"},
+      "dimensions": ["urban_indicator", "sex"],
+      "base_level": "municipality",
+      "levels": ["municipality", "country"],
+      "periods": "2014",
+      "validity": {"kind": "yearly", "as_of": "2014"},
+      "output": "processed/urban_indicators/urban_land_use/{level}.parquet"
+    },
+    {
+      "id": "urban_commute",
+      "title": "Indicadores Urbanos: desplazamientos al trabajo (modo y duración)",
+      "description": {
+        "es": "Modo de desplazamiento al trabajo (coche, transporte público, a pie) y duración media en minutos en 126 grandes ciudades y España (2011 y 2021), según Indicadores Urbanos del INE.",
+        "en": "Work commute mode share (car, public transport, walking) and mean travel duration in minutes for 126 major cities and Spain (2011 and 2021), from INE Urban Indicators."
+      },
+      "processing": {
+        "es": "De la tabla 69334 de Indicadores Urbanos del INE, contrastada con la tabla nacional 69313 (0 discrepancias).",
+        "en": "From INE Urban Indicators table 69334, verified against national table 69313 (0 mismatches)."
+      },
+      "keywords": {
+        "es": ["indicadores urbanos", "desplazamientos al trabajo", "transporte público", "movilidad laboral"],
+        "en": ["urban indicators", "commuting", "public transport", "work travel"]
+      },
+      "publisher": {"name": "INE", "url": "https://www.ine.es"},
+      "source": {"kind": "ine_table", "operation": "Indicadores Urbanos (Urban Audit)", "tables": [69334]},
+      "license": {
+        "id": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "terms_url": "https://ine.es/dyngs/AYU/index.htm?cid=125",
+        "attribution": "Elaboración propia con datos extraídos del sitio web del INE: www.ine.es"
+      },
+      "measure": {"id": "urban_commute", "unit": "% o minutos", "aggregation": "none"},
+      "dimensions": ["urban_indicator", "sex"],
+      "base_level": "municipality",
+      "levels": ["municipality", "country"],
+      "periods": "2011, 2021",
+      "validity": {"kind": "yearly", "as_of": "reference year"},
+      "output": "processed/urban_indicators/urban_commute/{level}.parquet"
+    },
+    {
+      "id": "urban_housing_price",
+      "title": "Indicadores Urbanos: precio medio de la vivienda (€/m²)",
+      "description": {
+        "es": "Precio medio por metro cuadrado de la vivienda (total, piso y unifamiliar) en 433 municipios de más de 20.000 habitantes y España (2010–2025), según Indicadores Urbanos del INE.",
+        "en": "Average housing price per square metre (total, flats and detached houses) across 433 municipalities over 20,000 residents and Spain (2010–2025), from INE Urban Indicators."
+      },
+      "processing": {
+        "es": "De la tabla 69330 de Indicadores Urbanos del INE, contrastada con la tabla nacional 69309 (0 discrepancias).",
+        "en": "From INE Urban Indicators table 69330, verified against national table 69309 (0 mismatches)."
+      },
+      "keywords": {
+        "es": ["indicadores urbanos", "precio vivienda", "metros cuadrados", "vivienda"],
+        "en": ["urban indicators", "housing price", "square metre", "housing"]
+      },
+      "publisher": {"name": "INE", "url": "https://www.ine.es"},
+      "source": {"kind": "ine_table", "operation": "Indicadores Urbanos (Urban Audit)", "tables": [69330]},
+      "license": {
+        "id": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "terms_url": "https://ine.es/dyngs/AYU/index.htm?cid=125",
+        "attribution": "Elaboración propia con datos extraídos del sitio web del INE: www.ine.es"
+      },
+      "measure": {"id": "urban_housing_price", "unit": "€/m²", "aggregation": "none"},
+      "dimensions": ["urban_indicator", "sex"],
+      "base_level": "municipality",
+      "levels": ["municipality", "country"],
+      "periods": "2010–2025",
+      "validity": {"kind": "yearly", "as_of": "reference year"},
+      "output": "processed/urban_indicators/urban_housing_price/{level}.parquet"
+    },
+    {
+      "id": "urban_rent",
+      "title": "Indicadores Urbanos: alquiler mensual de la vivienda (€)",
+      "description": {
+        "es": "Renta mensual del alquiler (mediana, media, Q1 y Q3) en 409 municipios de más de 20.000 habitantes y España (2011–2024), según Indicadores Urbanos del INE.",
+        "en": "Monthly housing rent (median, mean, Q1 and Q3) across 409 municipalities over 20,000 residents and Spain (2011–2024), from INE Urban Indicators."
+      },
+      "processing": {
+        "es": "De la tabla 69330 de Indicadores Urbanos del INE, contrastada con la tabla nacional 69309 (0 discrepancias).",
+        "en": "From INE Urban Indicators table 69330, verified against national table 69309 (0 mismatches)."
+      },
+      "keywords": {
+        "es": ["indicadores urbanos", "alquiler mensual", "vivienda"],
+        "en": ["urban indicators", "monthly rent", "housing"]
+      },
+      "publisher": {"name": "INE", "url": "https://www.ine.es"},
+      "source": {"kind": "ine_table", "operation": "Indicadores Urbanos (Urban Audit)", "tables": [69330]},
+      "license": {
+        "id": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "terms_url": "https://ine.es/dyngs/AYU/index.htm?cid=125",
+        "attribution": "Elaboración propia con datos extraídos del sitio web del INE: www.ine.es"
+      },
+      "measure": {"id": "urban_rent", "unit": "€", "aggregation": "none"},
+      "dimensions": ["urban_indicator", "sex"],
+      "base_level": "municipality",
+      "levels": ["municipality", "country"],
+      "periods": "2011–2024",
+      "validity": {"kind": "yearly", "as_of": "reference year"},
+      "output": "processed/urban_indicators/urban_rent/{level}.parquet"
+    },
+    {
+      "id": "urban_crime",
+      "title": "Indicadores Urbanos: tasas de criminalidad por 1.000 habitantes",
+      "description": {
+        "es": "Tasas de criminalidad por 1.000 habitantes (total infracciones penales, robos y hurtos, delitos contra la libertad sexual) en 424 municipios de más de 20.000 habitantes y España (2016–2024), según Indicadores Urbanos del INE.",
+        "en": "Crime rates per 1,000 residents (total offences, theft/robbery and sexual offences) across 424 municipalities over 20,000 residents and Spain (2016–2024), from INE Urban Indicators."
+      },
+      "processing": {
+        "es": "De la tabla 69330 de Indicadores Urbanos del INE, contrastada con la tabla nacional 69309 (0 discrepancias).",
+        "en": "From INE Urban Indicators table 69330, verified against national table 69309 (0 mismatches)."
+      },
+      "keywords": {
+        "es": ["indicadores urbanos", "criminalidad", "robos", "seguridad"],
+        "en": ["urban indicators", "crime rate", "robbery", "safety"]
+      },
+      "publisher": {"name": "INE", "url": "https://www.ine.es"},
+      "source": {"kind": "ine_table", "operation": "Indicadores Urbanos (Urban Audit)", "tables": [69330]},
+      "license": {
+        "id": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "terms_url": "https://ine.es/dyngs/AYU/index.htm?cid=125",
+        "attribution": "Elaboración propia con datos extraídos del sitio web del INE: www.ine.es"
+      },
+      "measure": {"id": "urban_crime", "unit": "por 1.000 hab.", "aggregation": "none"},
+      "dimensions": ["urban_indicator", "sex"],
+      "base_level": "municipality",
+      "levels": ["municipality", "country"],
+      "periods": "2016–2024",
+      "validity": {"kind": "yearly", "as_of": "reference year"},
+      "output": "processed/urban_indicators/urban_crime/{level}.parquet"
+    }
+  ],
+  "variables": [
+    {
+      "id": "life_expectancy_urban",
+      "topic": "demography",
+      "label": {"es": "Esperanza de vida al nacer (ciudades)", "en": "Life expectancy at birth (cities)"},
+      "description": {
+        "es": "Número medio de años que se espera viva una persona al nacer según la mortalidad del periodo, por sexo, en las principales ciudades españolas (131 municipios, 2015–2023) y España (2012–2023), según Indicadores Urbanos del INE.",
+        "en": "Mean number of years a newborn is expected to live under current mortality patterns, by sex, for major Spanish cities (131 municipalities, 2015–2023) and Spain (2012–2023), from INE Urban Indicators."
+      },
+      "unit": "años",
+      "kind": "ratio",
+      "options": [
+        {
+          "dimension": "sex",
+          "values": ["total", "male", "female"],
+          "default": "total"
+        }
+      ],
+      "facets": [
+        {
+          "id": "urban_audit",
+          "label": {"es": "Indicadores Urbanos", "en": "Urban Indicators"},
+          "dataset": "urban_life_expectancy",
+          "numerator": {"urban_indicator": "life_expectancy", "sex": "$sex"}
+        }
+      ]
+    },
+    {
+      "id": "urban_fertility_rate",
+      "topic": "demography",
+      "label": {"es": "Número medio de hijos por mujer (ciudades)", "en": "Total fertility rate (cities)"},
+      "description": {
+        "es": "Indicador coyuntural de fecundidad (número medio de hijos por mujer) en las principales ciudades españolas (131 municipios, 2016–2024) y España (2012–2024), según Indicadores Urbanos del INE.",
+        "en": "Total fertility rate (mean number of children per woman) for major Spanish cities (131 municipalities, 2016–2024) and Spain (2012–2024), from INE Urban Indicators."
+      },
+      "unit": "hijos por mujer",
+      "kind": "ratio",
+      "facets": [
+        {
+          "id": "urban_audit",
+          "label": {"es": "Indicadores Urbanos", "en": "Urban Indicators"},
+          "dataset": "urban_fertility",
+          "numerator": {"urban_indicator": "fertility_rate", "sex": "total"}
+        }
+      ]
+    },
+    {
+      "id": "urban_land_use_share",
+      "topic": "geography",
+      "label": {"es": "Uso del suelo urbano", "en": "Urban land use share"},
+      "description": {
+        "es": "Porcentaje de la superficie municipal dedicada a cada uso del suelo (tejido residencial continuo o discontinuo, zonas verdes urbanas, suelo industrial/comercial, infraestructuras, suelo agrícola o natural) en 126 ciudades y España (2014), según Indicadores Urbanos del INE.",
+        "en": "Share of municipal area under each land-use class (continuous or discontinuous residential fabric, urban green areas, industrial/commercial, transport, agricultural or natural land) across 126 cities and Spain (2014), from INE Urban Indicators."
+      },
+      "unit": "%",
+      "kind": "ratio",
+      "options": [
+        {
+          "dimension": "urban_indicator",
+          "values": [
+            "land_use_residential_continuous",
+            "land_use_residential_discontinuous",
+            "land_use_green_urban",
+            "land_use_industrial_commercial",
+            "land_use_transport",
+            "land_use_other_artificial",
+            "land_use_agricultural",
+            "land_use_natural"
+          ],
+          "default": "land_use_green_urban",
+          "control": "select"
+        }
+      ],
+      "facets": [
+        {
+          "id": "urban_audit",
+          "label": {"es": "Indicadores Urbanos", "en": "Urban Indicators"},
+          "dataset": "urban_land_use",
+          "numerator": {"urban_indicator": "$urban_indicator", "sex": "total"}
+        }
+      ]
+    },
+    {
+      "id": "commute_mode_share",
+      "topic": "mobility",
+      "label": {"es": "Modo de desplazamiento al trabajo", "en": "Work commute mode share"},
+      "description": {
+        "es": "Porcentaje de ocupados residentes que se desplazan al trabajo en coche, en transporte público o a pie, en las principales ciudades españolas y España (2011 total; 2021 con desglose por sexo), según Indicadores Urbanos del INE.",
+        "en": "Share of employed residents commuting to work by car, public transport or on foot, for major Spanish cities and Spain (2011 total; 2021 also by sex), from INE Urban Indicators."
+      },
+      "unit": "%",
+      "kind": "ratio",
+      "options": [
+        {
+          "dimension": "urban_indicator",
+          "values": ["commute_car", "commute_public_transport", "commute_walk"],
+          "default": "commute_car"
+        },
+        {
+          "dimension": "sex",
+          "values": ["total", "male", "female"],
+          "default": "total"
+        }
+      ],
+      "facets": [
+        {
+          "id": "urban_audit",
+          "label": {"es": "Indicadores Urbanos", "en": "Urban Indicators"},
+          "dataset": "urban_commute",
+          "numerator": {"urban_indicator": "$urban_indicator", "sex": "$sex"}
+        }
+      ]
+    },
+    {
+      "id": "commute_duration",
+      "topic": "mobility",
+      "label": {"es": "Duración media del desplazamiento al trabajo", "en": "Mean commute duration"},
+      "description": {
+        "es": "Tiempo medio en minutos del desplazamiento al lugar de trabajo en las principales ciudades españolas y España (2011 total; 2021 con desglose por sexo), según Indicadores Urbanos del INE.",
+        "en": "Mean travel time to work in minutes for major Spanish cities and Spain (2011 total; 2021 also by sex), from INE Urban Indicators."
+      },
+      "unit": "minutos",
+      "kind": "ratio",
+      "options": [
+        {
+          "dimension": "sex",
+          "values": ["total", "male", "female"],
+          "default": "total"
+        }
+      ],
+      "facets": [
+        {
+          "id": "urban_audit",
+          "label": {"es": "Indicadores Urbanos", "en": "Urban Indicators"},
+          "dataset": "urban_commute",
+          "numerator": {"urban_indicator": "commute_duration", "sex": "$sex"}
+        }
+      ]
+    },
+    {
+      "id": "urban_housing_price",
+      "topic": "housing",
+      "label": {"es": "Precio medio de la vivienda (ciudades)", "en": "Average housing price (cities)"},
+      "description": {
+        "es": "Precio medio por metro cuadrado de la vivienda (total, piso o unifamiliar) en los municipios de más de 20.000 habitantes (hasta 433 municipios, 2010–2025) y España, según Indicadores Urbanos del INE.",
+        "en": "Average housing price per square metre (all dwellings, flats or detached houses) in municipalities over 20,000 inhabitants (up to 433 cities, 2010–2025) and Spain, from INE Urban Indicators."
+      },
+      "unit": "€/m²",
+      "kind": "ratio",
+      "options": [
+        {
+          "dimension": "urban_indicator",
+          "values": ["housing_price_m2", "housing_price_flat_m2", "housing_price_house_m2"],
+          "default": "housing_price_m2"
+        }
+      ],
+      "facets": [
+        {
+          "id": "urban_audit",
+          "label": {"es": "Indicadores Urbanos", "en": "Urban Indicators"},
+          "dataset": "urban_housing_price",
+          "numerator": {"urban_indicator": "$urban_indicator", "sex": "total"}
+        }
+      ]
+    },
+    {
+      "id": "urban_rent_monthly",
+      "topic": "housing",
+      "label": {"es": "Alquiler mensual de la vivienda (ciudades)", "en": "Monthly housing rent (cities)"},
+      "description": {
+        "es": "Renta mensual del alquiler de vivienda (mediana, media, primer y tercer cuartil) en los municipios de más de 20.000 habitantes (hasta 409 municipios, 2011–2024) y España, según Indicadores Urbanos del INE.",
+        "en": "Monthly housing rent (median, mean, first and third quartiles) in municipalities over 20,000 inhabitants (up to 409 cities, 2011–2024) and Spain, from INE Urban Indicators."
+      },
+      "unit": "€",
+      "kind": "ratio",
+      "options": [
+        {
+          "dimension": "urban_indicator",
+          "values": ["rent_monthly_median", "rent_monthly_mean", "rent_monthly_q1", "rent_monthly_q3"],
+          "default": "rent_monthly_median"
+        }
+      ],
+      "facets": [
+        {
+          "id": "urban_audit",
+          "label": {"es": "Indicadores Urbanos", "en": "Urban Indicators"},
+          "dataset": "urban_rent",
+          "numerator": {"urban_indicator": "$urban_indicator", "sex": "total"}
+        }
+      ]
+    },
+    {
+      "id": "urban_crime_rate",
+      "topic": "security",
+      "label": {"es": "Tasa de criminalidad urbana", "en": "Urban crime rate"},
+      "description": {
+        "es": "Infracciones penales registradas por cada 1.000 habitantes (total, robos y hurtos, y delitos contra la libertad sexual) en municipios de más de 20.000 habitantes (hasta 424 municipios, 2016–2024) y España, según Indicadores Urbanos del INE.",
+        "en": "Recorded criminal offences per 1,000 residents (total, theft and robbery, and sexual offences) in municipalities over 20,000 inhabitants (up to 424 cities, 2016–2024) and Spain, from INE Urban Indicators."
+      },
+      "unit": "por 1.000 hab.",
+      "kind": "ratio",
+      "options": [
+        {
+          "dimension": "urban_indicator",
+          "values": ["crime_total", "crime_theft_robbery", "crime_sexual"],
+          "default": "crime_total"
+        }
+      ],
+      "facets": [
+        {
+          "id": "urban_audit",
+          "label": {"es": "Indicadores Urbanos", "en": "Urban Indicators"},
+          "dataset": "urban_crime",
+          "numerator": {"urban_indicator": "$urban_indicator", "sex": "total"}
+        }
+      ]
+    }
+  ]
+}

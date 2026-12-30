@@ -3,7 +3,9 @@ import { copy } from '../app/copy'
 import { formatPeriod, formatValue, isCount } from '../app/format'
 import { PopulationPyramid } from '../charts/PopulationPyramid'
 import { SeriesChart } from '../charts/SeriesChart'
-import { api, matchPeriod, periodFor, type Breakdown, type Catalog, type Choices, type DataLevel, type Series } from '../data/api'
+import { api, investigationApi, matchPeriod, periodFor, type Breakdown, type Catalog, type Choices, type DataLevel, type Series } from '../data/api'
+import { entityDossierHref } from '../investigation/routes'
+import type { TerritoryInvestigationSummary } from '../investigation/types'
 import { unitLabel, type SelectedUnit } from '../map/boundaries'
 
 /** The dataset whose sex × age split draws the pyramid. */
@@ -35,6 +37,8 @@ interface Props {
   onClose: () => void
 }
 
+const TERRITORY_INVESTIGATION_KINDS = new Set(['autonomous_community', 'province', 'municipality'])
+
 /** The unit clicked on the map: side panel on desktop, bottom sheet on phones (see styles). */
 export function DetailPanel({ unit, catalog, variableId, choices, facetId, period, onClose }: Props) {
   const titleId = useId()
@@ -43,6 +47,7 @@ export function DetailPanel({ unit, catalog, variableId, choices, facetId, perio
   const variable = catalog?.variables.find((item) => item.id === (variableId ?? DEFAULT_VARIABLE))
   const [series, setSeries] = useState<{ key: string; data?: Series }>()
   const [pyramid, setPyramid] = useState<{ key: string; data?: Breakdown }>()
+  const [invSummary, setInvSummary] = useState<{ key: string; data?: TerritoryInvestigationSummary }>()
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -84,7 +89,24 @@ export function DetailPanel({ unit, catalog, variableId, choices, facetId, perio
     }
   }, [entityId, level, pyramidYear, pyramidKey])
 
+  useEffect(() => {
+    if (!TERRITORY_INVESTIGATION_KINDS.has(unit.kind)) return
+    const controller = new AbortController()
+    investigationApi.territorySummary(entityId, controller.signal).then(
+      (data) => {
+        if (!controller.signal.aborted) setInvSummary({ key: entityId, data })
+      },
+      () => {
+        if (!controller.signal.aborted) setInvSummary({ key: entityId })
+      },
+    )
+    return () => {
+      controller.abort()
+    }
+  }, [entityId, unit.kind])
+
   const seriesData = series?.key === seriesKey ? series.data : undefined
+  const territoryInv = invSummary?.key === entityId && invSummary.data?.found ? invSummary.data : undefined
   const loading = level && variable && series?.key !== seriesKey
   // The headline: the default source's value in the map's year (or the latest it has).
   const main =
@@ -131,6 +153,44 @@ export function DetailPanel({ unit, catalog, variableId, choices, facetId, perio
           <section className="panel-section">
             <h3>{copy.detail.pyramid(pyramid.data.period)}</h3>
             <PopulationPyramid breakdown={pyramid.data} />
+          </section>
+        )}
+        {territoryInv && (
+          <section className="panel-section inv-territory-box">
+            <h3>{copy.detail.investigation.title}</h3>
+            <dl className="inv-territory-counts">
+              <div>
+                <dt>{copy.detail.investigation.organisms}</dt>
+                <dd>{territoryInv.counts.organisms.toLocaleString('es-ES')}</dd>
+              </div>
+              <div>
+                <dt>{copy.detail.investigation.contracts}</dt>
+                <dd>{territoryInv.counts.contracts.toLocaleString('es-ES')}</dd>
+              </div>
+              <div>
+                <dt>{copy.detail.investigation.subsidies}</dt>
+                <dd>{territoryInv.counts.subsidies.toLocaleString('es-ES')}</dd>
+              </div>
+              <div>
+                <dt>{copy.detail.investigation.companies}</dt>
+                <dd>{territoryInv.counts.companies.toLocaleString('es-ES')}</dd>
+              </div>
+              <div>
+                <dt>{copy.detail.investigation.electoralAndOfficials}</dt>
+                <dd>
+                  {(territoryInv.counts.electoral_candidacies + territoryInv.counts.public_officials).toLocaleString(
+                    'es-ES',
+                  )}
+                </dd>
+              </div>
+              <div>
+                <dt>{copy.detail.investigation.alerts}</dt>
+                <dd>{territoryInv.counts.alerts.toLocaleString('es-ES')}</dd>
+              </div>
+            </dl>
+            <a href={entityDossierHref('territory', entityId)} className="inv-territory-link">
+              {copy.detail.investigation.openDossier} →
+            </a>
           </section>
         )}
         {main?.license?.attribution && (

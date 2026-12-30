@@ -10,7 +10,11 @@ import { Header } from '../components/Header'
 import { Legend } from '../components/Legend'
 import { SettingsMenu } from '../components/SettingsMenu'
 import { Sidebar } from '../components/Sidebar'
-import { api, facetFor, facetsAt, periodFor, yearBefore, type Catalog, type Choices, type Observations, type Place, type Variable } from '../data/api'
+import { api, facetFor, facetsAt, investigationApi, periodFor, yearBefore, type Catalog, type Choices, type Observations, type Place, type Variable } from '../data/api'
+import { InvestigationPage } from '../investigation/InvestigationPage'
+import { InvestigationSidebar } from '../investigation/InvestigationSidebar'
+import { investigationRouteOf, navigateHash, type InvestigationRoute } from '../investigation/routes'
+import type { InvestigationFilters, InvestigationSummary } from '../investigation/types'
 import { activeLevel, classBreaks, LAYER_LEVEL, minZoomFor, unitFromPlace, type Choropleth, type SelectedUnit } from '../map/boundaries'
 import { MainMap } from '../map/MainMap'
 import { MapControls } from '../map/MapControls'
@@ -32,19 +36,29 @@ function finestWithData(variable: Variable, shown: BoundaryLayer): BoundaryLayer
 
 /** The catalogue page the address opens (#dataset/{id}, #license/{id}). */
 const routeInHash = () => routeOf(window.location.hash)
+/** The investigation view the address opens (#investigation...). */
+const invRouteInHash = () => investigationRouteOf(window.location.hash)
 
 /** A variable with nothing picked yet: its default options and source (one object, so effects see no change). */
 const NO_PICK: { choices: Choices; facet?: string; change?: boolean } = { choices: {} }
 
 export default function App() {
   const [settings, setSettings] = useState(loadSettings)
-  // The page in the main area (the map or the catalogue), and the sidebar's panel, if open.
-  const [page, setPage] = useState<ViewId>(() => (routeInHash() ? 'catalog' : 'map'))
-  const [view, setView] = useState<ViewId | undefined>(() => (routeInHash() ? 'catalog' : 'map'))
+  // The page in the main area (the map, the catalogue or investigation), and the sidebar's panel, if open.
+  const [page, setPage] = useState<ViewId>(() => (invRouteInHash() ? 'investigation' : routeInHash() ? 'catalog' : 'map'))
+  const [view, setView] = useState<ViewId | undefined>(() => (invRouteInHash() ? 'investigation' : routeInHash() ? 'catalog' : 'map'))
   // A dataset's or license's page, from the address: links set it, and back and forward follow it.
   const [route, setRoute] = useState(routeInHash)
+  const [invRoute, setInvRoute] = useState<InvestigationRoute>(() => invRouteInHash() ?? { subview: 'alerts' })
   useEffect(() => {
     const follow = () => {
+      const nextInv = invRouteInHash()
+      if (nextInv) {
+        setInvRoute(nextInv)
+        setPage('investigation')
+        setView('investigation')
+        return
+      }
       const next = routeInHash()
       setRoute(next)
       if (next) setPage('catalog')
@@ -52,6 +66,34 @@ export default function App() {
     window.addEventListener('hashchange', follow)
     return () => window.removeEventListener('hashchange', follow)
   }, [])
+
+  const [invFilters, setInvFilters] = useState<InvestigationFilters>({ ccaa: '', scope: '' })
+  const [invRefreshToken, setInvRefreshToken] = useState(0)
+  const [invSummaryState, setInvSummaryState] = useState<{
+    token: number
+    data?: InvestigationSummary
+    failed?: boolean
+  }>()
+  const refreshInvestigation = useCallback(() => setInvRefreshToken((n) => n + 1), [])
+
+  useEffect(() => {
+    if (page !== 'investigation') return
+    let cancelled = false
+    investigationApi
+      .summary()
+      .then((res) => {
+        if (!cancelled) setInvSummaryState({ token: invRefreshToken, data: res })
+      })
+      .catch(() => {
+        if (!cancelled) setInvSummaryState((prev) => ({ token: invRefreshToken, data: prev?.data, failed: true }))
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [page, invRefreshToken])
+
+  const invSummary = invSummaryState?.data
+  const invSummaryError = Boolean(invSummaryState?.token === invRefreshToken && invSummaryState?.failed)
   const [map, setMap] = useState<MaplibreMap>()
   // The unit clicked on the map (or found by search), open in the detail panel.
   const [selected, setSelected] = useState<SelectedUnit>()
@@ -164,9 +206,24 @@ export default function App() {
           else {
             setPage(id)
             setView(id)
+            if (id === 'investigation' && !window.location.hash.startsWith('#investigation')) {
+              navigateHash('#investigation')
+            }
           }
         }}
       />
+      {view === 'investigation' && (
+        <Sidebar viewId={view} onClose={() => setView(undefined)}>
+          <InvestigationSidebar
+            activeSubview={invRoute.subview}
+            filters={invFilters}
+            onFiltersChange={setInvFilters}
+            summary={invSummary}
+            summaryError={invSummaryError}
+            onSweepComplete={refreshInvestigation}
+          />
+        </Sidebar>
+      )}
       {view === 'catalog' && (
         <Sidebar viewId={view} onClose={() => setView(undefined)}>
           <CatalogFilters catalog={catalog} catalogFailed={catalogFailed} entries={entries?.[catalogFilters.tab] ?? []} filters={catalogFilters} onChange={setCatalogFilters} />
@@ -197,6 +254,14 @@ export default function App() {
             onChange={(next) => updatePick({ change: next })}
           />
         </Sidebar>
+      )}
+      {page === 'investigation' && (
+        <InvestigationPage
+          route={invRoute}
+          filters={invFilters}
+          refreshToken={invRefreshToken}
+          onSummaryRefresh={refreshInvestigation}
+        />
       )}
       {page === 'catalog' && (
         <CatalogPage

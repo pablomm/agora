@@ -13,6 +13,75 @@
         "share": "Porcentaje sobre el total de viviendas"
       },
       "order": ["dwellings", "beds", "share"]
+    },
+    {
+      "id": "housing_type",
+      "label": {"es": "Tipo de vivienda", "en": "Housing type"},
+      "values": {
+        "total": "Todas las viviendas",
+        "collective": "Vivienda colectiva",
+        "single_family": "Vivienda unifamiliar"
+      },
+      "order": ["total", "collective", "single_family"]
+    },
+    {
+      "id": "rent_metric",
+      "label": {"es": "Métrica de alquiler", "en": "Rent metric"},
+      "values": {
+        "rent_sqm_median": "Alquiler mediano (€/m²)",
+        "rent_sqm_p25": "Alquiler percentil 25 (€/m²)",
+        "rent_sqm_p75": "Alquiler percentil 75 (€/m²)",
+        "rent_monthly_median": "Alquiler mensual mediano (€/mes)",
+        "rent_monthly_p25": "Alquiler mensual percentil 25 (€/mes)",
+        "rent_monthly_p75": "Alquiler mensual percentil 75 (€/mes)",
+        "surface_median": "Superficie mediana (m²)",
+        "surface_p25": "Superficie percentil 25 (m²)",
+        "surface_p75": "Superficie percentil 75 (m²)",
+        "witnesses": "Testigos (viviendas alquiladas)"
+      },
+      "order": [
+        "rent_sqm_median",
+        "rent_sqm_p25",
+        "rent_sqm_p75",
+        "rent_monthly_median",
+        "rent_monthly_p25",
+        "rent_monthly_p75",
+        "surface_median",
+        "surface_p25",
+        "surface_p75",
+        "witnesses"
+      ]
+    },
+    {
+      "id": "ipva_measure",
+      "label": {"es": "Medida IPVA", "en": "IPVA measure"},
+      "values": {
+        "index": "Índice (2015 = 100)",
+        "annual_change": "Variación anual (%)"
+      },
+      "order": ["index", "annual_change"]
+    },
+    {
+      "id": "transaction_type",
+      "label": {"es": "Tipo de compraventa", "en": "Transaction type"},
+      "values": {
+        "total": "Todas las viviendas",
+        "free": "Vivienda libre",
+        "protected": "Vivienda protegida",
+        "new": "Vivienda nueva",
+        "second_hand": "Segunda mano"
+      },
+      "order": ["total", "free", "protected", "new", "second_hand"]
+    },
+    {
+      "id": "dwelling_age",
+      "label": {"es": "Antigüedad de la vivienda", "en": "Dwelling age"},
+      "values": {
+        "total": "Todas las viviendas",
+        "up_to_5y": "Hasta 5 años",
+        "over_5y": "Más de 5 años"
+      },
+      "order": ["total", "up_to_5y", "over_5y"]
     }
   ],
   "datasets": [
@@ -52,6 +121,150 @@
       "periods": "2020-08 – 2026-05, twice a year (February and August until 2024, May and November since)",
       "validity": {"kind": "monthly", "as_of": "the reference month's scraping"},
       "output": "processed/housing/tourist_dwellings/{level}.parquet"
+    },
+    {
+      "id": "rent_prices_serpavi",
+      "description": {
+        "es": "Precios reales del alquiler de vivienda habitual (mediana y percentiles 25 y 75 en €/m² y €/mes), superficie mediana y número de viviendas testigo, por tipo de vivienda (colectiva y unifamiliar), desde sección censal hasta comunidad autónoma (2011–2024). Elaborado por el MIVAU cruzando declaraciones del IRPF con el Catastro.",
+        "en": "Actual primary-residence rental prices (median, 25th and 75th percentiles in €/m² and €/month), median surface area and witness counts, by housing type (collective and single-family), from census sections to autonomous communities (2011–2024). Built by MIVAU linking income tax returns to Cadastre."
+      },
+      "processing": {
+        "es": "Del Sistema Estatal de Referencia del Precio del Alquiler de Vivienda (SERPAVI) del MIVAU, edición 2011–2024 sobre seccionado censal de 2021. Cada nivel se conserva tal como se publica, sin imputar ni agregar a España. Territorio común desde 2011; Navarra se incorpora en 2021, Gipuzkoa en 2022 y Álava, Bizkaia y el País Vasco en 2024. Las unidades con pocos testigos quedan ocultas por secreto estadístico.",
+        "en": "From MIVAU's State Reference System for Rental Housing Prices (SERPAVI), 2011–2024 release on 2021 census sections. Every level is kept as published, with no imputation or Spain-wide rollup. Common-regime territories start in 2011; Navarre joins in 2021, Gipuzkoa in 2022, and Álava, Bizkaia and Basque Country in 2024. Units with few witnesses are hidden for confidentiality."
+      },
+      "keywords": {
+        "es": ["alquiler", "precio del alquiler", "SERPAVI", "renta", "vivienda habitual", "IRPF"],
+        "en": ["rent", "rental prices", "SERPAVI", "housing", "tax returns"]
+      },
+      "title": "Sistema Estatal de Referencia del Precio del Alquiler de Vivienda (SERPAVI)",
+      "publisher": {"name": "MIVAU", "url": "https://www.mivau.gob.es"},
+      "source": {
+        "kind": "mivau_serpavi",
+        "operation": "Sistema Estatal de Referencia del Precio del Alquiler de Vivienda (SERPAVI)",
+        "url": "https://www.mivau.gob.es/vivienda/alquila-bien-es-tu-derecho/serpavi",
+        "file": "2026-03_09_bd_SERPAVI_2011-2024 - DEFINITIVO WEB_v2.xlsx"
+      },
+      "license": {
+        "id": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "terms_url": "https://www.mivau.gob.es/aviso-legal",
+        "attribution": "Ministerio de Vivienda y Agenda Urbana (MIVAU) — SERPAVI"
+      },
+      "measure": {"id": "rent_prices_serpavi", "unit": "€/m², €/mes, m² o viviendas", "aggregation": "none"},
+      "dimensions": ["housing_type", "rent_metric"],
+      "base_level": "census_section",
+      "levels": ["census_section", "census_district", "municipality", "province", "autonomous_community"],
+      "periods": "2011–2024, yearly",
+      "validity": {"kind": "yearly", "as_of": "{year}"},
+      "output": "processed/housing/rent_prices_serpavi/{level}.parquet"
+    },
+    {
+      "id": "rent_index_ipva",
+      "description": {
+        "es": "Índice de Precios de la Vivienda en Alquiler (IPVA, base 2015 = 100) y su variación anual (%), medidos mediante alquileres repetidos de las mismas viviendas entre años consecutivos (2011–2024). Permite seguir la evolución pura del precio del alquiler sin distorsión por cambios en la calidad de las viviendas.",
+        "en": "Housing Rental Price Index (IPVA, base 2015 = 100) and its annual change (%), measured from repeat rents of the same dwellings across consecutive years (2011–2024). Tracks pure rental price inflation without quality-mix distortion."
+      },
+      "processing": {
+        "es": "De la estadística experimental IPVA del INE (operación 432, tablas 59056, 59058, 59060 y 59061), elaborada con datos fiscales de la AEAT y Catastro (excluye País Vasco y Navarra). Cada nivel se conserva tal como se publica: España, comunidades y provincias con desglose por tipo de edificación; municipios mayores de 10.000 habitantes y distritos de capitales de provincia solo para el total (se excluyen las filas agregadas 'Resto provincia').",
+        "en": "From INE's experimental IPVA statistic (operation 432, tables 59056, 59058, 59060 and 59061), built from AEAT tax returns and Cadastre (excludes Basque Country and Navarre). Every level is kept as published: Spain, communities and provinces broken down by building type; municipalities over 10,000 inhabitants and provincial-capital districts for the total only ('Resto' provincial remainders excluded)."
+      },
+      "keywords": {
+        "es": ["IPVA", "índice de alquiler", "inflación del alquiler", "alquiler", "estadística experimental"],
+        "en": ["IPVA", "rent index", "rental inflation", "rent", "experimental statistics"]
+      },
+      "title": "Índice de Precios de la Vivienda en Alquiler (IPVA, estadística experimental)",
+      "publisher": {"name": "INE", "url": "https://www.ine.es"},
+      "source": {
+        "kind": "ine_experimental",
+        "operation": "Índice de Precios de la Vivienda en Alquiler (432)",
+        "url": "https://www.ine.es/experimental/ipva/experimental_precios_vivienda_alquiler.htm",
+        "tables": [59056, 59058, 59060, 59061]
+      },
+      "license": {
+        "id": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "terms_url": "https://ine.es/dyngs/AYU/index.htm?cid=125",
+        "attribution": "Elaboración propia con datos extraídos del sitio web del INE: www.ine.es"
+      },
+      "measure": {"id": "rent_index_ipva", "unit": "índice (2015=100) o %", "aggregation": "none"},
+      "dimensions": ["housing_type", "ipva_measure"],
+      "base_level": "census_district",
+      "levels": ["census_district", "municipality", "province", "autonomous_community", "country"],
+      "periods": "2011–2024, yearly",
+      "validity": {"kind": "yearly", "as_of": "{year}"},
+      "output": "processed/housing/rent_index_ipva/{level}.parquet"
+    },
+    {
+      "id": "housing_transactions",
+      "description": {
+        "es": "Número trimestral de compraventas de viviendas escrituradas ante notario por municipio, desde el primer trimestre de 2004, desglosado en total, vivienda libre, protegida (VPO), nueva y de segunda mano. Mide la actividad y liquidez del mercado inmobiliario en todo el territorio.",
+        "en": "Quarterly count of notarised housing sales by municipality since Q1 2004, broken down into total, free-market, subsidised/protected (VPO), new and second-hand dwellings. Measures housing market activity and turnover nationwide."
+      },
+      "processing": {
+        "es": "Del Boletín Estadístico del MIVAU (tablas 34010210 a 34010250). Los trimestres se codifican con su mes de cierre (marzo, junio, septiembre y diciembre). Los 8.131 municipios publicados se emparejan con el nomenclátor vigente del INE (Usansolo, segregado a finales de 2023, aún no aparece separado) y se agregan por suma a provincia, comunidad autónoma y España.",
+        "en": "From MIVAU's Statistical Bulletin (tables 34010210 to 34010250). Quarters are encoded by quarter-end month (March, June, September and December). The 8,131 published municipalities are matched 1-to-1 to INE's current gazetteer (Usansolo, created late 2023, is not yet separated) and summed up to province, autonomous community and Spain."
+      },
+      "keywords": {
+        "es": ["compraventas", "transacciones inmobiliarias", "vivienda nueva", "segunda mano", "VPO", "notarios"],
+        "en": ["housing transactions", "home sales", "new housing", "second-hand", "notaries"]
+      },
+      "title": "Transacciones inmobiliarias de viviendas por municipio (notarios)",
+      "publisher": {"name": "MIVAU", "url": "https://www.mivau.gob.es"},
+      "source": {
+        "kind": "mivau_boletin",
+        "operation": "Estadística de Transacciones Inmobiliarias de Viviendas",
+        "url": "https://apps.fomento.gob.es/BoletinOnline2/?nivel=2&orden=34000000",
+        "tables": ["34010210", "34010220", "34010230", "34010240", "34010250"]
+      },
+      "license": {
+        "id": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "terms_url": "https://www.mivau.gob.es/aviso-legal",
+        "attribution": "Ministerio de Vivienda y Agenda Urbana (MIVAU)"
+      },
+      "measure": {"id": "housing_transactions", "unit": "viviendas", "aggregation": "sum"},
+      "dimensions": ["transaction_type"],
+      "base_level": "municipality",
+      "levels": ["municipality", "province", "autonomous_community", "country"],
+      "periods": "2004-03 – 2026-09, quarterly (quarter-end months)",
+      "validity": {"kind": "monthly", "as_of": "quarter-end month (03, 06, 09, 12)"},
+      "output": "processed/housing/housing_transactions/{level}.parquet"
+    },
+    {
+      "id": "housing_appraised_value",
+      "description": {
+        "es": "Valor tasado medio de la vivienda libre (€/m²) en municipios mayores de 25.000 habitantes, trimestral desde el primer trimestre de 2005, para el total y (desde 2010) según antigüedad (hasta 5 años y más de 5 años). Es la serie histórica más larga de precios de compra por municipio.",
+        "en": "Mean appraised value of free-market housing (€/m²) in municipalities over 25,000 inhabitants, quarterly since Q1 2005, overall and (since 2010) by dwelling age (up to 5 years and over 5 years). It is the longest historical series of purchase prices by municipality."
+      },
+      "processing": {
+        "es": "Del Boletín Estadístico del MIVAU (tabla 35103500). Los trimestres se codifican con su mes de cierre (marzo, junio, septiembre y diciembre). Solo se publica a nivel municipal para municipios de más de 25.000 habitantes (306 municipios en toda la serie); los valores marcados como no representativos ('n.r') se omiten sin imputar.",
+        "en": "From MIVAU's Statistical Bulletin (table 35103500). Quarters are encoded by quarter-end month (March, June, September and December). Published at municipality level only for municipalities over 25,000 inhabitants (306 municipalities across the series); cells marked non-representative ('n.r') are omitted without imputation."
+      },
+      "keywords": {
+        "es": ["valor tasado", "precio de la vivienda", "tasaciones", "vivienda libre", "euros por metro cuadrado"],
+        "en": ["appraised value", "house prices", "valuations", "free-market housing", "euros per square metre"]
+      },
+      "title": "Valor tasado medio de vivienda libre en municipios mayores de 25.000 habitantes",
+      "publisher": {"name": "MIVAU", "url": "https://www.mivau.gob.es"},
+      "source": {
+        "kind": "mivau_boletin",
+        "operation": "Estadística del Valor Tasado de la Vivienda",
+        "url": "https://apps.fomento.gob.es/BoletinOnline2/?nivel=2&orden=35000000",
+        "tables": ["35103500"]
+      },
+      "license": {
+        "id": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "terms_url": "https://www.mivau.gob.es/aviso-legal",
+        "attribution": "Ministerio de Vivienda y Agenda Urbana (MIVAU)"
+      },
+      "measure": {"id": "housing_appraised_value", "unit": "€/m²", "aggregation": "none"},
+      "dimensions": ["dwelling_age"],
+      "base_level": "municipality",
+      "levels": ["municipality"],
+      "periods": "2005-03 – 2026-06, quarterly (quarter-end months)",
+      "validity": {"kind": "monthly", "as_of": "quarter-end month (03, 06, 09, 12)"},
+      "output": "processed/housing/housing_appraised_value/{level}.parquet"
     }
   ],
   "variables": [
@@ -130,6 +343,271 @@
           "dataset": "tourist_dwellings",
           "numerator": {"tourist_measure": "beds"},
           "denominator": {"tourist_measure": "dwellings"}
+        }
+      ]
+    },
+    {
+      "id": "rent_price_sqm",
+      "topic": "housing",
+      "label": {"es": "Precio del alquiler por m²", "en": "Rent price per m²"},
+      "description": {
+        "es": "Precio mediano mensual del alquiler por metro cuadrado en viviendas habituales (SERPAVI, MIVAU), a partir de declaraciones de IRPF y Catastro. Anual 2011–2024 hasta sección censal (Navarra desde 2021, Gipuzkoa desde 2022, resto del País Vasco en 2024).",
+        "en": "Median monthly rent per square metre for primary residences (SERPAVI, MIVAU), from tax returns and Cadastre. Yearly 2011–2024 down to census sections (Navarre since 2021, Gipuzkoa since 2022, rest of Basque Country in 2024)."
+      },
+      "unit": "€/m²",
+      "kind": "ratio",
+      "options": [
+        {
+          "dimension": "housing_type",
+          "values": ["collective", "single_family"],
+          "default": "collective"
+        }
+      ],
+      "facets": [
+        {
+          "id": "mivau_serpavi",
+          "label": {"es": "MIVAU (SERPAVI)", "en": "MIVAU (SERPAVI)"},
+          "dataset": "rent_prices_serpavi",
+          "numerator": {"housing_type": "$housing_type", "rent_metric": "rent_sqm_median"}
+        }
+      ]
+    },
+    {
+      "id": "rent_price_monthly",
+      "topic": "housing",
+      "label": {"es": "Alquiler mensual mediano", "en": "Median monthly rent"},
+      "description": {
+        "es": "Cuota mensual mediana del alquiler de vivienda habitual (SERPAVI, MIVAU), en euros al mes. Anual 2011–2024 hasta sección censal.",
+        "en": "Median monthly rent for primary residences (SERPAVI, MIVAU), in euros per month. Yearly 2011–2024 down to census sections."
+      },
+      "unit": "€/mes",
+      "kind": "ratio",
+      "options": [
+        {
+          "dimension": "housing_type",
+          "values": ["collective", "single_family"],
+          "default": "collective"
+        }
+      ],
+      "facets": [
+        {
+          "id": "mivau_serpavi",
+          "label": {"es": "MIVAU (SERPAVI)", "en": "MIVAU (SERPAVI)"},
+          "dataset": "rent_prices_serpavi",
+          "numerator": {"housing_type": "$housing_type", "rent_metric": "rent_monthly_median"}
+        }
+      ]
+    },
+    {
+      "id": "rent_surface",
+      "topic": "housing",
+      "label": {"es": "Superficie mediana en alquiler", "en": "Median rented dwelling surface"},
+      "description": {
+        "es": "Superficie catastral mediana (en m²) de las viviendas habituales alquiladas recogidas en SERPAVI (MIVAU). Anual 2011–2024 hasta sección censal.",
+        "en": "Median cadastral surface area (in m²) of rented primary residences in SERPAVI (MIVAU). Yearly 2011–2024 down to census sections."
+      },
+      "unit": "m²",
+      "kind": "ratio",
+      "options": [
+        {
+          "dimension": "housing_type",
+          "values": ["collective", "single_family"],
+          "default": "collective"
+        }
+      ],
+      "facets": [
+        {
+          "id": "mivau_serpavi",
+          "label": {"es": "MIVAU (SERPAVI)", "en": "MIVAU (SERPAVI)"},
+          "dataset": "rent_prices_serpavi",
+          "numerator": {"housing_type": "$housing_type", "rent_metric": "surface_median"}
+        }
+      ]
+    },
+    {
+      "id": "rent_witnesses",
+      "topic": "housing",
+      "label": {"es": "Viviendas en alquiler (testigos SERPAVI)", "en": "Rented dwellings (SERPAVI witnesses)"},
+      "description": {
+        "es": "Número de viviendas habituales alquiladas con información fiscal y catastral utilizadas como testigos en SERPAVI (MIVAU). Anual 2011–2024 hasta sección censal.",
+        "en": "Number of rented primary residences with linked tax and cadastral records used as witnesses in SERPAVI (MIVAU). Yearly 2011–2024 down to census sections."
+      },
+      "unit": "viviendas",
+      "kind": "count",
+      "options": [
+        {
+          "dimension": "housing_type",
+          "values": ["collective", "single_family"],
+          "default": "collective"
+        }
+      ],
+      "facets": [
+        {
+          "id": "mivau_serpavi",
+          "label": {"es": "MIVAU (SERPAVI)", "en": "MIVAU (SERPAVI)"},
+          "dataset": "rent_prices_serpavi",
+          "numerator": {"housing_type": "$housing_type", "rent_metric": "witnesses"}
+        }
+      ]
+    },
+    {
+      "id": "rent_index_ipva",
+      "topic": "housing",
+      "label": {"es": "Índice de precios del alquiler (IPVA)", "en": "Rental price index (IPVA)"},
+      "description": {
+        "es": "Índice de precios de la vivienda en alquiler (base 2015 = 100), según la estadística experimental del INE (2011–2024). Cubre España, comunidades y provincias (con desglose por tipo de vivienda), municipios mayores de 10.000 habitantes y distritos de capitales de provincia (solo total); excluye País Vasco y Navarra.",
+        "en": "Housing rental price index (base 2015 = 100), from INE's experimental statistic (2011–2024). Covers Spain, communities and provinces (with building-type breakdown), municipalities over 10,000 inhabitants and provincial-capital districts (total only); excludes Basque Country and Navarre."
+      },
+      "unit": "índice (2015=100)",
+      "kind": "ratio",
+      "palette": "sequential",
+      "options": [
+        {
+          "dimension": "housing_type",
+          "values": ["total", "collective", "single_family"],
+          "default": "total"
+        }
+      ],
+      "facets": [
+        {
+          "id": "ine_ipva",
+          "label": {"es": "INE (IPVA experimental)", "en": "INE (experimental IPVA)"},
+          "dataset": "rent_index_ipva",
+          "numerator": {"housing_type": "$housing_type", "ipva_measure": "index"}
+        }
+      ]
+    },
+    {
+      "id": "rent_index_ipva_change",
+      "topic": "housing",
+      "label": {"es": "Variación anual del alquiler (IPVA)", "en": "Annual rent price change (IPVA)"},
+      "description": {
+        "es": "Tasa de variación interanual (%) del Índice de Precios de la Vivienda en Alquiler del INE (2012–2024). Valores positivos indican subidas respecto al año anterior y negativos bajadas.",
+        "en": "Year-on-year percentage change of INE's Housing Rental Price Index (2012–2024). Positive values show increases over the previous year and negative values show declines."
+      },
+      "unit": "%",
+      "kind": "ratio",
+      "palette": "diverging",
+      "options": [
+        {
+          "dimension": "housing_type",
+          "values": ["total", "collective", "single_family"],
+          "default": "total"
+        }
+      ],
+      "facets": [
+        {
+          "id": "ine_ipva",
+          "label": {"es": "INE (IPVA experimental)", "en": "INE (experimental IPVA)"},
+          "dataset": "rent_index_ipva",
+          "numerator": {"housing_type": "$housing_type", "ipva_measure": "annual_change"}
+        }
+      ]
+    },
+    {
+      "id": "housing_transactions",
+      "topic": "housing",
+      "label": {"es": "Compraventas de vivienda", "en": "Housing transactions"},
+      "description": {
+        "es": "Número trimestral de viviendas transmitidas ante notario (MIVAU), desde 2004, por tipo de vivienda (total, libre, protegida, nueva y segunda mano). De municipio a España.",
+        "en": "Quarterly number of notarised housing sales (MIVAU) since 2004, by type (total, free-market, protected, new and second-hand). From municipality to Spain."
+      },
+      "unit": "viviendas",
+      "kind": "count",
+      "options": [
+        {
+          "dimension": "transaction_type",
+          "control": "select",
+          "values": ["total", "free", "protected", "new", "second_hand"],
+          "default": "total"
+        }
+      ],
+      "facets": [
+        {
+          "id": "mivau",
+          "label": {"es": "MIVAU (notarios)", "en": "MIVAU (notaries)"},
+          "dataset": "housing_transactions",
+          "numerator": {"transaction_type": "$transaction_type"}
+        }
+      ]
+    },
+    {
+      "id": "housing_transactions_per_1000",
+      "topic": "housing",
+      "label": {"es": "Compraventas por 1.000 habitantes", "en": "Housing transactions per 1,000 inhabitants"},
+      "measure_of": "housing_transactions",
+      "description": {
+        "es": "Compraventas trimestrales de vivienda (MIVAU) por cada 1.000 habitantes según las cifras oficiales de población del INE del mismo año (o el último año disponible).",
+        "en": "Quarterly housing sales (MIVAU) per 1,000 inhabitants using INE's official population for the same year (or the latest available year)."
+      },
+      "unit": "por 1.000 hab.",
+      "kind": "ratio",
+      "scale": 1000,
+      "options": [
+        {
+          "dimension": "transaction_type",
+          "control": "select",
+          "values": ["total", "free", "protected", "new", "second_hand"],
+          "default": "total"
+        }
+      ],
+      "facets": [
+        {
+          "id": "mivau",
+          "label": {"es": "MIVAU (notarios)", "en": "MIVAU (notaries)"},
+          "dataset": "housing_transactions",
+          "numerator": {"transaction_type": "$transaction_type"},
+          "denominator": {
+            "dataset": "population_official",
+            "filter": {"sex": "total"}
+          }
+        }
+      ]
+    },
+    {
+      "id": "housing_transactions_new_share",
+      "topic": "housing",
+      "label": {"es": "Cuota de vivienda nueva en compraventas", "en": "New housing share of transactions"},
+      "description": {
+        "es": "Porcentaje de compraventas que corresponden a vivienda nueva sobre el total de compraventas del trimestre (MIVAU). Sin dato en trimestres sin transacciones.",
+        "en": "Share of housing sales that are new dwellings over total quarterly transactions (MIVAU). No value in quarters with zero sales."
+      },
+      "unit": "%",
+      "kind": "ratio",
+      "scale": 100,
+      "facets": [
+        {
+          "id": "mivau",
+          "label": {"es": "MIVAU (notarios)", "en": "MIVAU (notaries)"},
+          "dataset": "housing_transactions",
+          "numerator": {"transaction_type": "new"},
+          "denominator": {"transaction_type": "total"}
+        }
+      ]
+    },
+    {
+      "id": "housing_appraised_value",
+      "topic": "housing",
+      "label": {"es": "Valor tasado de vivienda libre", "en": "Appraised value of free-market housing"},
+      "description": {
+        "es": "Valor tasado medio de la vivienda libre (€/m²) en municipios de más de 25.000 habitantes (MIVAU), trimestral desde 2005 (desglose por antigüedad desde 2010). Sin dato cuando las tasaciones no son representativas.",
+        "en": "Mean appraised value of free-market housing (€/m²) in municipalities over 25,000 inhabitants (MIVAU), quarterly since 2005 (dwelling-age breakdown since 2010). Omitted where appraisals are non-representative."
+      },
+      "unit": "€/m²",
+      "kind": "ratio",
+      "options": [
+        {
+          "dimension": "dwelling_age",
+          "values": ["total", "up_to_5y", "over_5y"],
+          "default": "total"
+        }
+      ],
+      "facets": [
+        {
+          "id": "mivau",
+          "label": {"es": "MIVAU (tasaciones)", "en": "MIVAU (appraisals)"},
+          "dataset": "housing_appraised_value",
+          "numerator": {"dwelling_age": "$dwelling_age"}
         }
       ]
     }

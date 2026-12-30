@@ -2,6 +2,38 @@
 
 Log of what the platform does, newest first. Add an entry with every feature that ships.
 
+## 2026-12-29 · Investigative journalism workspace (R5)
+
+- New **Investigación** tab (`#investigation`) in the activity bar, alongside **Mapa** and
+  **Catálogo**, with its own contextual sidebar: subview navigation, live FTS5 search across all
+  entities and alerts, global CCAA and administrative-scope filters, an on-demand **Ejecutar
+  agentes ahora** sweep trigger (with optional focus prompt and internet research toggle), and live
+  summary counters.
+- **Alertas** (`#investigation`, `#investigation/alerts/{id}`): filterable table by severity,
+  status and pattern type, status workflow actions (`Confirmar`, `Descartar`, `Reabrir`),
+  inspectable generated `SQL`/`Python` script (with AST verification status and stdout/stderr),
+  verified database evidence records linking directly to entity dossiers, and verified external web
+  sources (clickable URLs, domain, source kind, HTTP status badge, SHA-256 excerpt, relevance
+  score, snippet, and **Re-investigar en internet** action).
+- **Explorador de datos públicos** (`#investigation/explorer`): tabbed explorer for **Contratos y
+  Pliegos** (with expandable *pliego* `tender_documents` detail), **Subvenciones**, **Empresas
+  BOE/BORME** (plus recent gazette events), **Listas electorales y Cargos públicos**, and
+  **Organismos públicos (DIR3)**, with search, filters, pagination, and clickable dossier links.
+- **Dossier de entidad** (`#investigation/entities/{kind}/{id}`): unified view per organism,
+  company, person (showing BORME de-anonymization status and homonym flag), contract, subsidy, BOE
+  event, or territory, clearly separating **Vínculos directos verificados** from **Conexiones
+  débiles inferidas**, plus contracts, subsidies, BORME corporate roles, electoral candidacies,
+  public officials, BOE events, and associated alerts.
+- **Conexiones débiles** (`#investigation/links`): interactive node-centered multi-hop SVG graph
+  (`1–3` saltos) visually distinguishing solid verified direct edges from dashed inferred weak-link
+  edges, paired with an edge evidence inspector and hop table.
+- **Cobertura y programación** (`#investigation/coverage`): territorial coverage matrix (State + 17
+  CCAA + Ceuta and Melilla), source status registry, recent ingestion run SHA-256 checksums,
+  recent agent sweep history, and a single-user scheduled jobs manager.
+- **Map detail panel integration**: clicking a municipality, province, or autonomous community on
+  the map queries `/investigation/territories/{id}/summary` and renders a compact investigative
+  summary card with a direct link to `#investigation/entities/territory/{id}` when records exist.
+
 ## 2026-10-27 · Descriptions, licenses and related data
 
 - Every dataset says what it measures, what it's for and how to read it (on its page and, in two

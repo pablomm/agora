@@ -1,0 +1,369 @@
+{
+  "$comment": "Catalogue entries this pipeline provides, to be ingested into the Agora catalogue. Run details are in each dataset's meta.json.",
+  "topics": [
+    {
+      "id": "geography",
+      "label": {
+        "es": "Geografía y territorio",
+        "en": "Geography and territory"
+      },
+      "position": 0
+    }
+  ],
+  "dimensions": [
+    {
+      "id": "territory_indicator",
+      "label": {
+        "es": "Indicador territorial",
+        "en": "Territorial indicator"
+      },
+      "values": {
+        "degurba": "Grado de urbanización (DEGURBA)",
+        "coastal": "Municipio costero",
+        "in_fua": "En Área Urbana Funcional (FUA)",
+        "in_city": "Ciudad Urban Audit",
+        "area_km2": "Superficie (km²)"
+      },
+      "order": [
+        "degurba",
+        "coastal",
+        "in_fua",
+        "in_city",
+        "area_km2"
+      ]
+    },
+    {
+      "id": "geography_indicator",
+      "label": {
+        "es": "Indicador geográfico",
+        "en": "Geographic indicator"
+      },
+      "values": {
+        "altitude_m": "Altitud de la capital (m)",
+        "population_nuclei": "Núcleos de población",
+        "singular_entities": "Entidades singulares de población"
+      },
+      "order": [
+        "altitude_m",
+        "population_nuclei",
+        "singular_entities"
+      ]
+    }
+  ],
+  "datasets": [
+    {
+      "id": "eurostat_lau",
+      "description": {
+        "es": "Tipología territorial europea de los 8.132 municipios de España según Eurostat (edición LAU 2025): grado de urbanización (DEGURBA: 1 ciudades, 2 pueblos y suburbios, 3 zonas rurales), condición de municipio costero, pertenencia a un Área Urbana Funcional (FUA) o a una ciudad Urban Audit, y superficie municipal en kilómetros cuadrados. Sirve para cruzar cualquier dato estadístico con la clasificación rural-urbana armonizada de la Unión Europea.",
+        "en": "European territorial typology for all 8,132 Spanish municipalities from Eurostat (LAU 2025 edition): degree of urbanisation (DEGURBA: 1 cities, 2 towns and suburbs, 3 rural areas), coastal status, Functional Urban Area (FUA) membership, Urban Audit city membership, and municipal surface area in square kilometres. Useful for cross-cutting any statistic against the EU's harmonised urban-rural classification."
+      },
+      "processing": {
+        "es": "De la tabla oficial de correspondencia LAU–NUTS de Eurostat GISCO (EU-27-LAU-2025-NUTS-2024.xlsx, hoja ES; con población y superficie de referencia 2024). Códigos LAU de 5 dígitos validados uno a uno frente a los 8.132 municipios del IGN. La pertenencia a FUA y ciudad Urban Audit se determina por código no vacío (FUA ID / CITY ID). La superficie en km² (TOTAL AREA (m2) / 10⁶) se agrega a provincias, comunidades autónomas y España (504.758 km²; excluye los territorios compartidos sin código municipal).",
+        "en": "From Eurostat GISCO's official LAU–NUTS correspondence table (EU-27-LAU-2025-NUTS-2024.xlsx, sheet ES; with 2024 reference population and area). Five-digit LAU codes validated 1-to-1 against IGN's 8,132 municipalities. FUA and Urban Audit city membership use non-empty IDs (FUA ID / CITY ID). Surface area in km² (TOTAL AREA (m2) / 10⁶) is rolled up to provinces, autonomous communities and Spain (504,758 km²; excludes shared territories without a municipality code)."
+      },
+      "keywords": {
+        "es": ["DEGURBA", "grado de urbanización", "municipio costero", "área urbana funcional", "FUA", "superficie", "Eurostat", "LAU"],
+        "en": ["DEGURBA", "degree of urbanisation", "coastal municipality", "functional urban area", "FUA", "surface area", "Eurostat", "LAU"]
+      },
+      "title": "Tipología territorial y superficie municipal (Eurostat GISCO LAU 2025)",
+      "publisher": {
+        "name": "Eurostat",
+        "url": "https://ec.europa.eu/eurostat/web/nuts/local-administrative-units"
+      },
+      "source": {
+        "kind": "eurostat_lau",
+        "url": "https://ec.europa.eu/eurostat/documents/345175/501971/EU-27-LAU-2025-NUTS-2024.xlsx",
+        "sheet": "ES",
+        "method": "municipality indicators as published; additive surface area (km²) summed to provinces, autonomous communities and Spain"
+      },
+      "license": {
+        "id": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "terms_url": "https://ec.europa.eu/eurostat/web/main/help/copyright-notice",
+        "attribution": "© European Union, 1995–2026 (Eurostat, GISCO LAU–NUTS 2025)."
+      },
+      "measure": {
+        "id": "eurostat_lau",
+        "unit": "indicador o km²",
+        "aggregation": "none"
+      },
+      "dimensions": ["territory_indicator"],
+      "base_level": "municipality",
+      "levels": ["municipality", "province", "autonomous_community", "country"],
+      "periods": "2025",
+      "validity": {
+        "kind": "yearly",
+        "as_of": "2025"
+      },
+      "output": "processed/territory_indicators/eurostat_lau/{level}.parquet"
+    },
+    {
+      "id": "ngmep_geography",
+      "description": {
+        "es": "Geografía básica de los 8.132 municipios de España a partir de la Información Geográfica de Referencia de Poblaciones del IGN (alineada con el NGMEP y el Nomenclátor del INE): altitud de la capital del municipio sobre el nivel del mar (m), número de núcleos de población y número de entidades singulares de población. Permite caracterizar la orografía y la dispersión del poblamiento en cada municipio.",
+        "en": "Basic municipal geography for all 8,132 Spanish municipalities from IGN's Population Reference Geographic Information (aligned with NGMEP and INE's Gazetteer): altitude of the municipal capital above sea level (m), number of population nuclei, and number of singular population entities. Characterises elevation and settlement dispersion across Spain."
+      },
+      "processing": {
+        "es": "Descargado directamente de la API OGC Features del IGN (colecciones nuc y opob de spaign_IGR_Poblaciones). La altitud corresponde a la capital municipal marcada por el IGN (8.110 municipios: 8.056 en nuc y 54 en opob); en los 22 municipios sin bandera de capital se toma el núcleo coincidente con el nombre municipal o el más poblado (17) o la mediana de sus entidades en opob (5). Los recuentos de núcleos y entidades singulares (código INE de 9 dígitos) se agregan a provincias, comunidades autónomas y España.",
+        "en": "Downloaded directly from IGN's OGC API Features (`nuc` and `opob` collections of `spaign_IGR_Poblaciones`). Altitude is that of the municipal capital flagged by IGN (8,110 municipalities: 8,056 in `nuc` and 54 in `opob`); for the 22 municipalities without a capital flag, the nucleus matching the municipality name or the most populous nucleus is used (17), or the median altitude of its `opob` settlements (5). Counts of nuclei and singular entities (9-digit INE codes) are summed to provinces, autonomous communities and Spain."
+      },
+      "keywords": {
+        "es": ["altitud", "NGMEP", "nomenclátor", "núcleos de población", "entidades singulares", "poblamiento", "IGN"],
+        "en": ["altitude", "elevation", "NGMEP", "gazetteer", "population nuclei", "singular entities", "settlements", "IGN"]
+      },
+      "title": "Altitud municipal y entidades de población (IGN IGR Poblaciones / NGMEP)",
+      "publisher": {
+        "name": "Instituto Geográfico Nacional (IGN)",
+        "url": "https://www.ign.es"
+      },
+      "source": {
+        "kind": "ogc_api_features",
+        "url": "https://api-features.ign.es/collections/nuc",
+        "collections": [
+          "https://api-features.ign.es/collections/nuc",
+          "https://api-features.ign.es/collections/opob"
+        ],
+        "metadata_url": "https://www.idee.es/csw-inspire-idee/srv/spa/csw?SERVICE=CSW&VERSION=2.0.2&REQUEST=GetRecordById&outputSchema=http://www.isotc211.org/2005/gmd&ElementSetName=full&ID=spaign_IGR_Poblaciones",
+        "method": "capital altitude at municipality level from IGN nuc/opob; counts of INE population nuclei and singular entities summed to provinces, autonomous communities and Spain"
+      },
+      "license": {
+        "id": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "terms_url": "https://www.ign.es/resources/licencia/Condiciones_licenciaUso_IGN.pdf",
+        "attribution": "CC BY 4.0 ign.es"
+      },
+      "measure": {
+        "id": "ngmep_geography",
+        "unit": "m o entidades",
+        "aggregation": "none"
+      },
+      "dimensions": ["geography_indicator"],
+      "base_level": "municipality",
+      "levels": ["municipality", "province", "autonomous_community", "country"],
+      "periods": "2025",
+      "validity": {
+        "kind": "yearly",
+        "as_of": "2025"
+      },
+      "output": "processed/territory_indicators/ngmep_geography/{level}.parquet"
+    }
+  ],
+  "variables": [
+    {
+      "id": "urbanisation_degree",
+      "topic": "geography",
+      "label": {
+        "es": "Grado de urbanización (DEGURBA)",
+        "en": "Degree of urbanisation (DEGURBA)"
+      },
+      "description": {
+        "es": "Clasificación armonizada de Eurostat (DEGURBA, edición LAU 2025): 1 = Ciudades (zonas densamente pobladas), 2 = Pueblos y suburbios (densidad intermedia), 3 = Zonas rurales (escasamente pobladas).",
+        "en": "Eurostat's harmonised Degree of Urbanisation (DEGURBA, LAU 2025 edition): 1 = Cities (densely populated areas), 2 = Towns and suburbs (intermediate density), 3 = Rural areas (thinly populated)."
+      },
+      "unit": "grado (1–3)",
+      "kind": "ratio",
+      "facets": [
+        {
+          "id": "eurostat_lau",
+          "label": {
+            "es": "Eurostat LAU",
+            "en": "Eurostat LAU"
+          },
+          "dataset": "eurostat_lau",
+          "numerator": {
+            "territory_indicator": "degurba"
+          }
+        }
+      ]
+    },
+    {
+      "id": "coastal_municipality",
+      "topic": "geography",
+      "label": {
+        "es": "Municipio costero",
+        "en": "Coastal municipality"
+      },
+      "description": {
+        "es": "Indica si el municipio está clasificado como costero (1) o interior (0) según la tipología de áreas costeras de Eurostat (LAU 2025): municipios con litoral o con al menos el 50 % de su superficie a menos de 10 km del mar.",
+        "en": "Whether the municipality is classified as coastal (1) or non-coastal (0) in Eurostat's coastal area typology (LAU 2025): bordering the sea or with at least 50% of its surface within 10 km of the coastline."
+      },
+      "unit": "indicador (0–1)",
+      "kind": "ratio",
+      "facets": [
+        {
+          "id": "eurostat_lau",
+          "label": {
+            "es": "Eurostat LAU",
+            "en": "Eurostat LAU"
+          },
+          "dataset": "eurostat_lau",
+          "numerator": {
+            "territory_indicator": "coastal"
+          }
+        }
+      ]
+    },
+    {
+      "id": "functional_urban_area",
+      "topic": "geography",
+      "label": {
+        "es": "Área Urbana Funcional (FUA)",
+        "en": "Functional Urban Area (FUA)"
+      },
+      "description": {
+        "es": "Indica si el municipio forma parte de un Área Urbana Funcional (1) o está fuera de ellas (0) según Eurostat (LAU 2025): una ciudad y su zona de influencia laboral (commuting zone).",
+        "en": "Whether the municipality belongs to a Functional Urban Area (1) or lies outside any FUA (0) according to Eurostat (LAU 2025): a city plus its commuting zone."
+      },
+      "unit": "indicador (0–1)",
+      "kind": "ratio",
+      "facets": [
+        {
+          "id": "eurostat_lau",
+          "label": {
+            "es": "Eurostat LAU",
+            "en": "Eurostat LAU"
+          },
+          "dataset": "eurostat_lau",
+          "numerator": {
+            "territory_indicator": "in_fua"
+          }
+        }
+      ]
+    },
+    {
+      "id": "urban_audit_city",
+      "topic": "geography",
+      "label": {
+        "es": "Ciudad Urban Audit",
+        "en": "Urban Audit city"
+      },
+      "description": {
+        "es": "Indica si el municipio pertenece a una ciudad o gran ciudad definida en Urban Audit de Eurostat (1) o no (0), edición LAU 2025.",
+        "en": "Whether the municipality belongs to a Eurostat Urban Audit city or greater city (1) or not (0), LAU 2025 edition."
+      },
+      "unit": "indicador (0–1)",
+      "kind": "ratio",
+      "facets": [
+        {
+          "id": "eurostat_lau",
+          "label": {
+            "es": "Eurostat LAU",
+            "en": "Eurostat LAU"
+          },
+          "dataset": "eurostat_lau",
+          "numerator": {
+            "territory_indicator": "in_city"
+          }
+        }
+      ]
+    },
+    {
+      "id": "surface_area",
+      "topic": "geography",
+      "label": {
+        "es": "Superficie",
+        "en": "Surface area"
+      },
+      "description": {
+        "es": "Superficie total en kilómetros cuadrados de cada municipio según Eurostat GISCO (LAU 2025), agregada a provincias, comunidades autónomas y España (sin territorios compartidos).",
+        "en": "Total surface area in square kilometres of each municipality from Eurostat GISCO (LAU 2025), summed to provinces, autonomous communities and Spain (excluding shared territories)."
+      },
+      "unit": "km²",
+      "kind": "count",
+      "facets": [
+        {
+          "id": "eurostat_lau",
+          "label": {
+            "es": "Eurostat LAU",
+            "en": "Eurostat LAU"
+          },
+          "dataset": "eurostat_lau",
+          "numerator": {
+            "territory_indicator": "area_km2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "capital_altitude",
+      "topic": "geography",
+      "label": {
+        "es": "Altitud de la capital municipal",
+        "en": "Municipal capital altitude"
+      },
+      "description": {
+        "es": "Altitud sobre el nivel del mar (en metros) de la capital de cada municipio, según la Información Geográfica de Referencia de Poblaciones del IGN (NGMEP / IGR Poblaciones).",
+        "en": "Altitude above sea level (in metres) of each municipality's capital, from IGN's Population Reference Geographic Information (NGMEP / IGR Poblaciones)."
+      },
+      "unit": "m",
+      "kind": "ratio",
+      "facets": [
+        {
+          "id": "ign_igr_poblaciones",
+          "label": {
+            "es": "IGN (IGR Poblaciones)",
+            "en": "IGN (IGR Poblaciones)"
+          },
+          "dataset": "ngmep_geography",
+          "numerator": {
+            "geography_indicator": "altitude_m"
+          }
+        }
+      ]
+    },
+    {
+      "id": "population_nuclei",
+      "topic": "geography",
+      "label": {
+        "es": "Núcleos de población",
+        "en": "Population nuclei"
+      },
+      "description": {
+        "es": "Número de núcleos de población identificados por el INE y georreferenciados en la IGR Poblaciones del IGN. Los municipios con poblamiento íntegramente diseminado tienen 0 núcleos.",
+        "en": "Number of population nuclei identified by INE and georeferenced in IGN's IGR Poblaciones. Purely disseminated municipalities have 0 nuclei."
+      },
+      "unit": "núcleos",
+      "kind": "count",
+      "facets": [
+        {
+          "id": "ign_igr_poblaciones",
+          "label": {
+            "es": "IGN (IGR Poblaciones)",
+            "en": "IGN (IGR Poblaciones)"
+          },
+          "dataset": "ngmep_geography",
+          "numerator": {
+            "geography_indicator": "population_nuclei"
+          }
+        }
+      ]
+    },
+    {
+      "id": "singular_entities",
+      "topic": "geography",
+      "label": {
+        "es": "Entidades singulares de población",
+        "en": "Singular population entities"
+      },
+      "description": {
+        "es": "Número de entidades singulares de población distintas (código INE de 9 dígitos) registradas en la IGR Poblaciones del IGN (núcleos y diseminados).",
+        "en": "Number of distinct singular population entities (9-digit INE code) recorded in IGN's IGR Poblaciones (nuclei and disseminated settlements)."
+      },
+      "unit": "entidades",
+      "kind": "count",
+      "facets": [
+        {
+          "id": "ign_igr_poblaciones",
+          "label": {
+            "es": "IGN (IGR Poblaciones)",
+            "en": "IGN (IGR Poblaciones)"
+          },
+          "dataset": "ngmep_geography",
+          "numerator": {
+            "geography_indicator": "singular_entities"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,621 @@
+{
+  "$comment": "Catalogue entries this pipeline provides, to be ingested into the Agora catalogue. Run details are in each dataset's meta.json.",
+  "topics": [
+    {
+      "id": "cadastre_stats",
+      "label": {
+        "es": "Catastro y patrimonio",
+        "en": "Cadastre and property"
+      },
+      "position": 0
+    }
+  ],
+  "dimensions": [
+    {
+      "id": "urban_use",
+      "label": {
+        "es": "Uso urbano",
+        "en": "Urban use"
+      },
+      "values": {
+        "total": "Total",
+        "residential": "Residencial",
+        "industrial": "Industrial",
+        "commercial": "Comercial",
+        "offices": "Oficinas",
+        "leisure_hospitality": "Ocio y hostelería",
+        "storage_parking": "Almacén y estacionamiento",
+        "vacant_land": "Suelo vacante",
+        "other": "Otros usos"
+      },
+      "order": [
+        "total",
+        "residential",
+        "industrial",
+        "commercial",
+        "offices",
+        "leisure_hospitality",
+        "storage_parking",
+        "vacant_land",
+        "other"
+      ]
+    },
+    {
+      "id": "cadastre_urban_metric",
+      "label": {
+        "es": "Magnitud urbana",
+        "en": "Urban metric"
+      },
+      "values": {
+        "properties": "Bienes inmuebles urbanos",
+        "cadastral_value": "Valor catastral (€)"
+      },
+      "order": [
+        "properties",
+        "cadastral_value"
+      ]
+    },
+    {
+      "id": "cadastre_parcel_type",
+      "label": {
+        "es": "Tipo de parcela urbana",
+        "en": "Urban parcel type"
+      },
+      "values": {
+        "total": "Total parcelas urbanas",
+        "vacant": "Solares sin edificar",
+        "built": "Parcelas edificadas"
+      },
+      "order": [
+        "total",
+        "vacant",
+        "built"
+      ]
+    },
+    {
+      "id": "cadastre_revision_metric",
+      "label": {
+        "es": "Magnitud de revisión",
+        "en": "Revision metric"
+      },
+      "values": {
+        "last_revision_year": "Año de última ponencia"
+      },
+      "order": [
+        "last_revision_year"
+      ]
+    },
+    {
+      "id": "cadastre_rural_metric",
+      "label": {
+        "es": "Magnitud rústica",
+        "en": "Rural metric"
+      },
+      "values": {
+        "area_ha": "Superficie rústica (ha)",
+        "cadastral_value": "Valor catastral rústico (€)"
+      },
+      "order": [
+        "area_ha",
+        "cadastral_value"
+      ]
+    }
+  ],
+  "datasets": [
+    {
+      "id": "cadastre_urban_uses",
+      "description": {
+        "es": "Número de bienes inmuebles urbanos y su valor catastral total (en euros) por uso principal (residencial, industrial, comercial, oficinas, ocio y hostelería, almacén y estacionamiento, suelo vacante y otros usos) en los municipios de Territorio Común desde 2012 hasta 2026. Excluye el País Vasco y Navarra, que gestionan catastros forales propios; por tanto, los agregados provinciales, autonómicos y de España corresponden exclusivamente a Territorio Común.",
+        "en": "Number of urban properties and their total cadastral value (in euros) by main use (residential, industrial, commercial, offices, leisure and hospitality, storage and parking, vacant land, and other uses) across Territorio Común municipalities from 2012 to 2026. Excludes the Basque Country and Navarra, which run their own foral cadastres; province, autonomous community and Spain totals therefore cover Territorio Común only."
+      },
+      "processing": {
+        "es": "De los ficheros anuales URBANA{YYYY}.xls de la Dirección General del Catastro (datos del padrón a 31 de diciembre del año anterior). El uso «otros» agrupa usos culturales, deportivos, singulares, religiosos, de espectáculos, sanitarios y residuales para que la suma de inmuebles coincida exactamente con el total. Por protección de datos, el Catastro omite el valor catastral de los usos con menos de 3 inmuebles (hasta 3 en 2012); esas celdas se dejan sin dato para no sesgar los valores medios. Los municipios fusionados que el Catastro mantiene separados (Cesuras y Oza dos Ríos; Cerdedo y Cotobade) se agregan a sus códigos INE vigentes (15902 y 36902). Provincias, comunidades y España se suman desde municipios (Territorio Común).",
+        "en": "From the Directorate General for Cadastre's annual URBANA{YYYY}.xls workbooks (tax roll as of 31 December of the preceding year). The 'other' category groups cultural, sports, singular, religious, entertainment, health and minor unlisted uses so property counts add up exactly to the total. For data protection, Catastro suppresses cadastral values for uses with fewer than 3 properties (up to 3 in 2012); those cells are omitted rather than set to zero. Merged municipalities Catastro still reports separately (Cesuras and Oza dos Ríos; Cerdedo and Cotobade) are combined into their current INE codes (15902 and 36902). Provinces, communities and Spain are summed from municipalities (Territorio Común)."
+      },
+      "keywords": {
+        "es": [
+          "catastro",
+          "inmuebles urbanos",
+          "valor catastral",
+          "usos del suelo",
+          "residencial",
+          "Territorio Común"
+        ],
+        "en": [
+          "cadastre",
+          "urban properties",
+          "cadastral value",
+          "land use",
+          "residential",
+          "Territorio Común"
+        ]
+      },
+      "title": "Bienes inmuebles urbanos y valor catastral por uso (Dirección General del Catastro, Territorio Común)",
+      "publisher": {
+        "name": "Dirección General del Catastro",
+        "url": "https://www.catastro.hacienda.gob.es"
+      },
+      "source": {
+        "kind": "file",
+        "operation": "Estadísticas catastrales — Datos municipios (URBANA)",
+        "url": "https://www.catastro.hacienda.gob.es/es-ES/estadisticas_7.html",
+        "method": "annual URBANA{YYYY}.xls workbooks aggregated into Territorio Común province, autonomous community and country totals; pre-merger Galician codes folded into current INE codes"
+      },
+      "license": {
+        "id": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "terms_url": "https://www.catastro.hacienda.gob.es/es-ES/avisolegal.html",
+        "attribution": "Elaboración propia con datos estadísticos de la Dirección General del Catastro."
+      },
+      "measure": {
+        "id": "cadastre_urban_uses",
+        "unit": "inmuebles o €",
+        "aggregation": "sum"
+      },
+      "dimensions": [
+        "urban_use",
+        "cadastre_urban_metric"
+      ],
+      "base_level": "municipality",
+      "levels": [
+        "municipality",
+        "province",
+        "autonomous_community",
+        "country"
+      ],
+      "periods": "2012–2026",
+      "validity": {
+        "kind": "yearly",
+        "as_of": "padrón del ejercicio (31 de diciembre del año anterior)"
+      },
+      "output": "processed/cadastre_stats/cadastre_urban_uses/{level}.parquet"
+    },
+    {
+      "id": "cadastre_parcels",
+      "description": {
+        "es": "Parcelas catastrales urbanas (totales, solares sin edificar y parcelas edificadas) en los municipios de Territorio Común desde 2012 hasta 2026. Sirve para medir el stock de suelo urbano vacante y la proporción de solares sin edificar. Excluye el País Vasco y Navarra (catastros forales), por lo que los totales provinciales, autonómicos y de España corresponden a Territorio Común.",
+        "en": "Urban cadastral parcels (total, vacant unbuilt plots, and built parcels) across Territorio Común municipalities from 2012 to 2026. Useful for measuring vacant urban land stock and the share of unbuilt plots. Excludes the Basque Country and Navarra (foral cadastres), so province, autonomous community and Spain totals cover Territorio Común only."
+      },
+      "processing": {
+        "es": "De los ficheros anuales PARCELAS{YYYY}.xls de la Dirección General del Catastro. En 2013 y 2014 el fichero no incluye los totales precalculados, que se obtienen sumando exactamente los componentes publicados (CONST_SC + CONST_CP + CONST_OTRAS y SOLAR_URB + CONST_URB). Los municipios gallegos fusionados que el Catastro publica separados se agregan a 15902 y 36902. Provincias, comunidades y España se suman desde municipios (Territorio Común).",
+        "en": "From the Directorate General for Cadastre's annual PARCELAS{YYYY}.xls workbooks. In 2013 and 2014 pre-summed totals are absent from the source and are computed exactly from the published components (CONST_SC + CONST_CP + CONST_OTRAS and SOLAR_URB + CONST_URB). Pre-merger Galician codes are combined into 15902 and 36902. Provinces, communities and Spain are summed from municipalities (Territorio Común)."
+      },
+      "keywords": {
+        "es": [
+          "parcelas urbanas",
+          "solares",
+          "suelo sin edificar",
+          "catastro",
+          "Territorio Común"
+        ],
+        "en": [
+          "urban parcels",
+          "vacant plots",
+          "unbuilt land",
+          "cadastre",
+          "Territorio Común"
+        ]
+      },
+      "title": "Parcelas catastrales urbanas y solares sin edificar (Dirección General del Catastro, Territorio Común)",
+      "publisher": {
+        "name": "Dirección General del Catastro",
+        "url": "https://www.catastro.hacienda.gob.es"
+      },
+      "source": {
+        "kind": "file",
+        "operation": "Estadísticas catastrales — Datos municipios (PARCELAS)",
+        "url": "https://www.catastro.hacienda.gob.es/es-ES/estadisticas_7.html",
+        "method": "annual PARCELAS{YYYY}.xls workbooks rolled up to Territorio Común province, autonomous community and country totals"
+      },
+      "license": {
+        "id": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "terms_url": "https://www.catastro.hacienda.gob.es/es-ES/avisolegal.html",
+        "attribution": "Elaboración propia con datos estadísticos de la Dirección General del Catastro."
+      },
+      "measure": {
+        "id": "cadastre_parcels",
+        "unit": "parcelas",
+        "aggregation": "sum"
+      },
+      "dimensions": [
+        "cadastre_parcel_type"
+      ],
+      "base_level": "municipality",
+      "levels": [
+        "municipality",
+        "province",
+        "autonomous_community",
+        "country"
+      ],
+      "periods": "2012–2026",
+      "validity": {
+        "kind": "yearly",
+        "as_of": "padrón del ejercicio (31 de diciembre del año anterior)"
+      },
+      "output": "processed/cadastre_stats/cadastre_parcels/{level}.parquet"
+    },
+    {
+      "id": "cadastre_revision",
+      "description": {
+        "es": "Año de la última ponencia de valores catastrales (revisión catastral urbana) vigente en cada municipio de Territorio Común. Indica cuán actualizados están los valores catastrales de un municipio respecto al mercado inmobiliario. Solo disponible a nivel municipal (no agregable) y excluye el País Vasco y Navarra.",
+        "en": "Year of the latest urban cadastral valuation revision (ponencia de valores) in force in each Territorio Común municipality. Shows how up-to-date a municipality's cadastral valuations are relative to the real estate market. Available at municipality level only (non-additive) and excludes the Basque Country and Navarra."
+      },
+      "processing": {
+        "es": "Del campo ULT_REVISION (REVISION en 2012) de los ficheros anuales URBANA{YYYY}.xls de la Dirección General del Catastro. El Catastro no incluyó este campo en las ediciones de 2013 y 2015. Se descartan registros erróneos anteriores a 1950 (un registro en 2014). Para los dos municipios gallegos fusionados (15902 y 36902) se toma el año más reciente entre sus municipios de origen.",
+        "en": "From the ULT_REVISION field (REVISION in 2012) of the Directorate General for Cadastre's annual URBANA{YYYY}.xls workbooks. Catastro omitted this field in 2013 and 2015. Corrupt entries prior to 1950 are dropped (one record in 2014). For the two merged Galician municipalities (15902 and 36902), the latest revision year of their constituent municipalities is used."
+      },
+      "keywords": {
+        "es": [
+          "ponencia catastral",
+          "revisión catastral",
+          "valoración catastral",
+          "catastro",
+          "IBI"
+        ],
+        "en": [
+          "cadastral revision",
+          "valuation year",
+          "cadastre",
+          "property tax"
+        ]
+      },
+      "title": "Año de última ponencia catastral urbana por municipio (Dirección General del Catastro, Territorio Común)",
+      "publisher": {
+        "name": "Dirección General del Catastro",
+        "url": "https://www.catastro.hacienda.gob.es"
+      },
+      "source": {
+        "kind": "file",
+        "operation": "Estadísticas catastrales — Datos municipios (URBANA)",
+        "url": "https://www.catastro.hacienda.gob.es/es-ES/estadisticas_7.html",
+        "method": "ULT_REVISION / REVISION extracted at municipality level only (omitted by source in 2013 and 2015)"
+      },
+      "license": {
+        "id": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "terms_url": "https://www.catastro.hacienda.gob.es/es-ES/avisolegal.html",
+        "attribution": "Elaboración propia con datos estadísticos de la Dirección General del Catastro."
+      },
+      "measure": {
+        "id": "cadastre_revision",
+        "unit": "año",
+        "aggregation": "none"
+      },
+      "dimensions": [
+        "cadastre_revision_metric"
+      ],
+      "base_level": "municipality",
+      "levels": [
+        "municipality"
+      ],
+      "periods": "2012, 2014, 2016–2026",
+      "validity": {
+        "kind": "yearly",
+        "as_of": "padrón del ejercicio (31 de diciembre del año anterior)"
+      },
+      "output": "processed/cadastre_stats/cadastre_revision/{level}.parquet"
+    },
+    {
+      "id": "cadastre_rural",
+      "description": {
+        "es": "Superficie catastral rústica (en hectáreas) y valor catastral rústico total (en euros) en los municipios de Territorio Común desde 2012 hasta 2026. Excluye el País Vasco y Navarra (catastros forales), por lo que los agregados provinciales, autonómicos y de España corresponden exclusivamente a Territorio Común.",
+        "en": "Rural cadastral land area (in hectares) and total rural cadastral value (in euros) across Territorio Común municipalities from 2012 to 2026. Excludes the Basque Country and Navarra (foral cadastres), so province, autonomous community and Spain totals cover Territorio Común only."
+      },
+      "processing": {
+        "es": "De los ficheros anuales RUSTICA{YYYY}.xls de la Dirección General del Catastro. Se homogeneizan las unidades entre ediciones: en 2012, 2013 y 2015–2018 la superficie se publica en m² (convertida a hectáreas dividiendo entre 10.000) y el valor en euros; en 2014 y 2019–2026 la superficie ya viene en hectáreas y el valor en miles de euros (multiplicado por 1.000). Los municipios gallegos fusionados se agregan a 15902 y 36902. Provincias, comunidades y España se suman desde municipios (Territorio Común).",
+        "en": "From the Directorate General for Cadastre's annual RUSTICA{YYYY}.xls workbooks. Units are harmonized across editions: in 2012, 2013 and 2015–2018 area is published in m² (divided by 10,000 into hectares) and value in euros; in 2014 and 2019–2026 area is already in hectares and value in thousands of euros (multiplied by 1,000). Merged Galician municipalities are combined into 15902 and 36902. Provinces, communities and Spain are summed from municipalities (Territorio Común)."
+      },
+      "keywords": {
+        "es": [
+          "catastro rústico",
+          "superficie rústica",
+          "valor catastral rústico",
+          "suelo agrario",
+          "Territorio Común"
+        ],
+        "en": [
+          "rural cadastre",
+          "rural land area",
+          "rural cadastral value",
+          "agricultural land",
+          "Territorio Común"
+        ]
+      },
+      "title": "Superficie y valor catastral rústico (Dirección General del Catastro, Territorio Común)",
+      "publisher": {
+        "name": "Dirección General del Catastro",
+        "url": "https://www.catastro.hacienda.gob.es"
+      },
+      "source": {
+        "kind": "file",
+        "operation": "Estadísticas catastrales — Datos municipios (RUSTICA)",
+        "url": "https://www.catastro.hacienda.gob.es/es-ES/estadisticas_7.html",
+        "method": "annual RUSTICA{YYYY}.xls workbooks unit-harmonized to hectares and euros and rolled up to Territorio Común province, autonomous community and country totals"
+      },
+      "license": {
+        "id": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "terms_url": "https://www.catastro.hacienda.gob.es/es-ES/avisolegal.html",
+        "attribution": "Elaboración propia con datos estadísticos de la Dirección General del Catastro."
+      },
+      "measure": {
+        "id": "cadastre_rural",
+        "unit": "ha o €",
+        "aggregation": "sum"
+      },
+      "dimensions": [
+        "cadastre_rural_metric"
+      ],
+      "base_level": "municipality",
+      "levels": [
+        "municipality",
+        "province",
+        "autonomous_community",
+        "country"
+      ],
+      "periods": "2012–2026",
+      "validity": {
+        "kind": "yearly",
+        "as_of": "padrón del ejercicio (31 de diciembre del año anterior)"
+      },
+      "output": "processed/cadastre_stats/cadastre_rural/{level}.parquet"
+    }
+  ],
+  "variables": [
+    {
+      "id": "cadastral_properties",
+      "topic": "cadastre_stats",
+      "label": {
+        "es": "Inmuebles urbanos",
+        "en": "Urban cadastral properties"
+      },
+      "description": {
+        "es": "Número de bienes inmuebles urbanos inscritos en el Catastro por uso principal, en Territorio Común (excluye País Vasco y Navarra). Los totales de provincia, comunidad autónoma y España corresponden a Territorio Común.",
+        "en": "Number of urban properties registered in the Cadastre by main use, in Territorio Común (excludes Basque Country and Navarra). Province, autonomous community and Spain totals cover Territorio Común only."
+      },
+      "unit": "inmuebles",
+      "kind": "count",
+      "options": [
+        {
+          "dimension": "urban_use",
+          "values": [
+            "total",
+            "residential",
+            "industrial",
+            "commercial",
+            "offices",
+            "leisure_hospitality",
+            "storage_parking",
+            "vacant_land",
+            "other"
+          ],
+          "default": "total",
+          "control": "select"
+        }
+      ],
+      "facets": [
+        {
+          "id": "catastro",
+          "label": {
+            "es": "Catastro (Territorio Común)",
+            "en": "Catastro (Territorio Común)"
+          },
+          "dataset": "cadastre_urban_uses",
+          "numerator": {
+            "urban_use": "$urban_use",
+            "cadastre_urban_metric": "properties"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cadastral_value",
+      "topic": "cadastre_stats",
+      "label": {
+        "es": "Valor catastral urbano",
+        "en": "Urban cadastral value"
+      },
+      "description": {
+        "es": "Valor catastral total de los bienes inmuebles urbanos (en euros) por uso principal, en Territorio Común (excluye País Vasco y Navarra). Para usos con menos de 3 inmuebles en un municipio el Catastro omite el valor por protección de datos. Los totales agregados corresponden a Territorio Común.",
+        "en": "Total cadastral value of urban properties (in euros) by main use, in Territorio Común (excludes Basque Country and Navarra). Catastro suppresses values for uses with fewer than 3 properties in a municipality for data protection. Aggregated totals cover Territorio Común only."
+      },
+      "unit": "€",
+      "kind": "count",
+      "options": [
+        {
+          "dimension": "urban_use",
+          "values": [
+            "total",
+            "residential",
+            "industrial",
+            "commercial",
+            "offices",
+            "leisure_hospitality",
+            "storage_parking",
+            "vacant_land",
+            "other"
+          ],
+          "default": "total",
+          "control": "select"
+        }
+      ],
+      "facets": [
+        {
+          "id": "catastro",
+          "label": {
+            "es": "Catastro (Territorio Común)",
+            "en": "Catastro (Territorio Común)"
+          },
+          "dataset": "cadastre_urban_uses",
+          "numerator": {
+            "urban_use": "$urban_use",
+            "cadastre_urban_metric": "cadastral_value"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cadastral_value_per_property",
+      "topic": "cadastre_stats",
+      "label": {
+        "es": "Valor catastral medio por inmueble",
+        "en": "Mean cadastral value per property"
+      },
+      "description": {
+        "es": "Valor catastral medio por bien inmueble urbano (en euros) por uso principal, en Territorio Común (excluye País Vasco y Navarra). Refleja tanto el valor de mercado como la antigüedad de la última ponencia catastral del municipio.",
+        "en": "Mean cadastral value per urban property (in euros) by main use, in Territorio Común (excludes Basque Country and Navarra). Reflects both real estate value and the age of each municipality's latest cadastral valuation revision."
+      },
+      "unit": "€",
+      "kind": "ratio",
+      "options": [
+        {
+          "dimension": "urban_use",
+          "values": [
+            "total",
+            "residential",
+            "industrial",
+            "commercial",
+            "offices",
+            "leisure_hospitality",
+            "storage_parking",
+            "vacant_land",
+            "other"
+          ],
+          "default": "total",
+          "control": "select"
+        }
+      ],
+      "facets": [
+        {
+          "id": "catastro",
+          "label": {
+            "es": "Catastro (Territorio Común)",
+            "en": "Catastro (Territorio Común)"
+          },
+          "dataset": "cadastre_urban_uses",
+          "numerator": {
+            "urban_use": "$urban_use",
+            "cadastre_urban_metric": "cadastral_value"
+          },
+          "denominator": {
+            "urban_use": "$urban_use",
+            "cadastre_urban_metric": "properties"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cadastral_vacant_plots_share",
+      "topic": "cadastre_stats",
+      "label": {
+        "es": "Solares sin edificar sobre parcelas urbanas",
+        "en": "Share of vacant urban plots"
+      },
+      "description": {
+        "es": "Porcentaje de parcelas urbanas sin edificar (solares) sobre el total de parcelas urbanas del Catastro, en Territorio Común (excluye País Vasco y Navarra). Los agregados provinciales, autonómicos y de España corresponden a Territorio Común.",
+        "en": "Percentage of unbuilt urban plots (solares) over all urban cadastral parcels, in Territorio Común (excludes Basque Country and Navarra). Province, autonomous community and Spain aggregates cover Territorio Común only."
+      },
+      "unit": "%",
+      "kind": "ratio",
+      "scale": 100,
+      "facets": [
+        {
+          "id": "catastro",
+          "label": {
+            "es": "Catastro (Territorio Común)",
+            "en": "Catastro (Territorio Común)"
+          },
+          "dataset": "cadastre_parcels",
+          "numerator": {
+            "cadastre_parcel_type": "vacant"
+          },
+          "denominator": {
+            "cadastre_parcel_type": "total"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cadastral_last_revision",
+      "topic": "cadastre_stats",
+      "label": {
+        "es": "Año de última ponencia catastral",
+        "en": "Year of latest cadastral revision"
+      },
+      "description": {
+        "es": "Año de la última valoración colectiva (ponencia de valores) del Catastro urbano en cada municipio de Territorio Común (excluye País Vasco y Navarra). Solo disponible a nivel municipal; el Catastro no publicó este campo en 2013 ni 2015.",
+        "en": "Year of the latest collective urban cadastral valuation (ponencia de valores) in each Territorio Común municipality (excludes Basque Country and Navarra). Available at municipality level only; omitted by Catastro in 2013 and 2015."
+      },
+      "unit": "año",
+      "kind": "ratio",
+      "facets": [
+        {
+          "id": "catastro",
+          "label": {
+            "es": "Catastro (Territorio Común)",
+            "en": "Catastro (Territorio Común)"
+          },
+          "dataset": "cadastre_revision",
+          "numerator": {
+            "cadastre_revision_metric": "last_revision_year"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cadastral_rural_area",
+      "topic": "cadastre_stats",
+      "label": {
+        "es": "Superficie catastral rústica",
+        "en": "Rural cadastral area"
+      },
+      "description": {
+        "es": "Superficie total del conjunto de parcelas catastrales rústicas (en hectáreas) en Territorio Común (excluye País Vasco y Navarra). Los totales de provincia, comunidad autónoma y España corresponden a Territorio Común.",
+        "en": "Total area of rural cadastral parcels (in hectares) in Territorio Común (excludes Basque Country and Navarra). Province, autonomous community and Spain totals cover Territorio Común only."
+      },
+      "unit": "ha",
+      "kind": "count",
+      "facets": [
+        {
+          "id": "catastro",
+          "label": {
+            "es": "Catastro (Territorio Común)",
+            "en": "Catastro (Territorio Común)"
+          },
+          "dataset": "cadastre_rural",
+          "numerator": {
+            "cadastre_rural_metric": "area_ha"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cadastral_rural_value",
+      "topic": "cadastre_stats",
+      "label": {
+        "es": "Valor catastral rústico",
+        "en": "Rural cadastral value"
+      },
+      "description": {
+        "es": "Valor catastral total de las parcelas rústicas (en euros) en Territorio Común (excluye País Vasco y Navarra). Los totales de provincia, comunidad autónoma y España corresponden a Territorio Común.",
+        "en": "Total cadastral value of rural parcels (in euros) in Territorio Común (excludes Basque Country and Navarra). Province, autonomous community and Spain totals cover Territorio Común only."
+      },
+      "unit": "€",
+      "kind": "count",
+      "facets": [
+        {
+          "id": "catastro",
+          "label": {
+            "es": "Catastro (Territorio Común)",
+            "en": "Catastro (Territorio Común)"
+          },
+          "dataset": "cadastre_rural",
+          "numerator": {
+            "cadastre_rural_metric": "cadastral_value"
+          }
+        }
+      ]
+    }
+  ]
+}

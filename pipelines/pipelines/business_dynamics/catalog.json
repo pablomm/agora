@@ -1,0 +1,338 @@
+{
+  "$comment": "Catalogue entries for INE experimental business demography (CODEM) and DIRCE CNAE-2025 companies. Reuses existing topic `business`.",
+  "dimensions": [
+    {
+      "id": "business_collective",
+      "label": {"es": "Colectivo empresarial", "en": "Business collective"},
+      "values": {
+        "employers": "Unidades legales empleadoras",
+        "self_employed": "Trabajadores autónomos"
+      },
+      "order": ["employers", "self_employed"]
+    },
+    {
+      "id": "codem_rate",
+      "label": {"es": "Indicador demográfico", "en": "Demography indicator"},
+      "values": {
+        "net_growth_rate": "Tasa neta de crecimiento",
+        "birth_rate": "Tasa de altas",
+        "death_rate": "Tasa de bajas"
+      },
+      "order": ["net_growth_rate", "birth_rate", "death_rate"]
+    },
+    {
+      "id": "activity_group_2025",
+      "label": {"es": "Actividad principal (CNAE-2025)", "en": "Main activity (CNAE-2025)"},
+      "values": {
+        "total": "Total",
+        "industry": "Industria (B–E)",
+        "construction": "Construcción (F)",
+        "trade_transport_hospitality": "Comercio, transporte y hostelería (G–I)",
+        "other_services": "Resto de servicios (J–T)",
+        "information_communication": "Información y comunicaciones (J–K)",
+        "finance_insurance": "Actividades financieras y de seguros (L)",
+        "real_estate": "Actividades inmobiliarias (M)",
+        "professional_technical": "Actividades profesionales y técnicas (N–O)",
+        "education_health_social": "Educación, sanidad y servicios sociales (Q–R)",
+        "other_personal_services": "Otros servicios personales (S–T)"
+      },
+      "order": [
+        "total",
+        "industry",
+        "construction",
+        "trade_transport_hospitality",
+        "other_services",
+        "information_communication",
+        "finance_insurance",
+        "real_estate",
+        "professional_technical",
+        "education_health_social",
+        "other_personal_services"
+      ],
+      "parents": {
+        "information_communication": "other_services",
+        "finance_insurance": "other_services",
+        "real_estate": "other_services",
+        "professional_technical": "other_services",
+        "education_health_social": "other_services",
+        "other_personal_services": "other_services"
+      }
+    }
+  ],
+  "datasets": [
+    {
+      "id": "business_demography_codem",
+      "title": "Demografía empresarial coyuntural por municipio: altas, bajas y crecimiento neto (CODEM, estadística experimental)",
+      "description": {
+        "es": "Tasas trimestrales de altas, bajas y crecimiento neto (%) de unidades legales empleadoras y de trabajadores autónomos en cada municipio y en España, procedentes de la estadística experimental CODEM del INE. Permite detectar con alta frecuencia territorial dónde se crea o se destruye tejido empresarial.",
+        "en": "Quarterly birth, death and net growth rates (%) of employer legal units and self-employed workers for every municipality and Spain, from INE's experimental CODEM statistic. Enables timely detection of where business creation or contraction is taking place."
+      },
+      "processing": {
+        "es": "De la estadística experimental de Coyuntura Demográfica de Empresas (CODEM) del INE, tablas 82132 (unidades legales empleadoras) y 82139 (trabajadores autónomos). Los trimestres se codifican como el mes de cierre del trimestre (T1→03, T2→06, T3→09, T4→12). Municipios y España tal como los publica el INE, sin imputar las celdas no calculables («..»).",
+        "en": "From INE's experimental Short-Term Business Demography (CODEM), tables 82132 (employer legal units) and 82139 (self-employed workers). Quarters are encoded as the closing month of each quarter (Q1→03, Q2→06, Q3→09, Q4→12). Municipalities and Spain as published by INE, omitting non-computable cells ('..') without imputation."
+      },
+      "keywords": {
+        "es": ["demografía empresarial", "CODEM", "altas de empresas", "bajas de empresas", "autónomos", "creación de empresas", "estadística experimental"],
+        "en": ["business demography", "CODEM", "business births", "business deaths", "self-employed", "experimental statistics"]
+      },
+      "publisher": {"name": "INE", "url": "https://www.ine.es"},
+      "source": {
+        "kind": "ine_experimental",
+        "operation": "Coyuntura Demográfica de Empresas (CODEM)",
+        "tables": [82132, 82139],
+        "method": "municipal and Spain quarterly rates as published; quarters encoded as closing YYYYMM; non-computable '..' cells omitted"
+      },
+      "license": {
+        "id": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "terms_url": "https://ine.es/dyngs/AYU/index.htm?cid=125",
+        "attribution": "Elaboración propia con datos extraídos del sitio web del INE: www.ine.es"
+      },
+      "measure": {"id": "business_demography_codem", "unit": "%", "aggregation": "none"},
+      "dimensions": ["business_collective", "codem_rate"],
+      "base_level": "municipality",
+      "levels": ["municipality", "country"],
+      "periods": "2026Q1–2026Q3 (encoded as 202603, 202606, 202609)",
+      "validity": {"kind": "monthly", "as_of": "end of quarter (March, June, September, December)"},
+      "output": "processed/business_dynamics/business_demography_codem/{level}.parquet"
+    },
+    {
+      "id": "companies_cnae2025",
+      "title": "Empresas por municipio y actividad principal CNAE-2025 (DIRCE)",
+      "description": {
+        "es": "Empresas activas con sede en cada municipio a 1 de enero de 2026 clasificadas según la nueva CNAE-2025, en total y por actividad principal (industria, construcción, comercio, transporte y hostelería, y seis grupos del resto de servicios). Actualiza la serie histórica CNAE-2009 del DIRCE con la nueva clasificación europea de actividades económicas.",
+        "en": "Active companies with their registered seat in each municipality on 1 January 2026 classified under the new CNAE-2025, in total and by main activity (industry, construction, trade, transport and hospitality, and six other-services groups). Updates the historical CNAE-2009 DIRCE series to the new European activity classification."
+      },
+      "processing": {
+        "es": "Del Directorio Central de Empresas (DIRCE) del INE, tabla 82329 (CNAE-2025, 2026). Los totales municipales ocultos por secreto estadístico (menos de 4 empresas) se imputan repartiendo el resto provincial según la población oficial más reciente y sin pasar de 3; los grupos ocultos de municipios con desglose, según la estructura provincial. Cada desglose suma exactamente su total (comprobado); provincias y España son las del INE, comunidades sumadas desde provincias.",
+        "en": "From INE's Central Business Register (DIRCE), table 82329 (CNAE-2025, 2026). Municipal totals hidden for statistical secrecy (under 4 companies) are imputed by sharing out their province's remainder by the latest official population, capped at 3; hidden activity groups within municipalities with a breakdown, by their province's mix. Every breakdown adds up exactly to its parent (checked); provinces and Spain are INE's, autonomous communities summed from provinces."
+      },
+      "keywords": {
+        "es": ["empresas", "DIRCE", "CNAE-2025", "tejido empresarial", "actividad económica"],
+        "en": ["companies", "DIRCE", "CNAE-2025", "business register", "economic activity"]
+      },
+      "publisher": {"name": "INE", "url": "https://www.ine.es"},
+      "source": {
+        "kind": "ine_table",
+        "operation": "Explotación Estadística del Directorio Central de Empresas (DIRCE)",
+        "tables": [82329],
+        "method": "provinces and Spain as published, communities summed from provinces; hidden municipal totals (<4) imputed from province remainder by latest population capped at 3; hidden groups imputed by province mix"
+      },
+      "license": {
+        "id": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "terms_url": "https://ine.es/dyngs/AYU/index.htm?cid=125",
+        "attribution": "Elaboración propia con datos extraídos del sitio web del INE: www.ine.es; valores ocultos imputados por Agora."
+      },
+      "measure": {"id": "companies_cnae2025", "unit": "empresas", "aggregation": "sum"},
+      "dimensions": ["activity_group_2025"],
+      "base_level": "municipality",
+      "levels": ["municipality", "province", "autonomous_community", "country"],
+      "periods": "2026",
+      "validity": {"kind": "yearly", "as_of": "1 January"},
+      "output": "processed/business_dynamics/companies_cnae2025/{level}.parquet"
+    }
+  ],
+  "variables": [
+    {
+      "id": "business_net_growth_rate",
+      "topic": "business",
+      "label": {"es": "Tasa neta de crecimiento empresarial", "en": "Net business growth rate"},
+      "description": {
+        "es": "Diferencia trimestral entre las tasas de altas y bajas (%) de unidades legales empleadoras o de trabajadores autónomos, según la estadística experimental CODEM del INE. Positivo indica expansión neta del tejido empresarial; negativo, contracción.",
+        "en": "Quarterly difference between birth and death rates (%) of employer legal units or self-employed workers, from INE's experimental CODEM statistic. Positive values indicate net expansion; negative values, net contraction."
+      },
+      "unit": "%",
+      "kind": "ratio",
+      "palette": "diverging",
+      "options": [
+        {
+          "dimension": "business_collective",
+          "values": ["employers", "self_employed"],
+          "default": "employers"
+        }
+      ],
+      "facets": [
+        {
+          "id": "codem",
+          "label": {"es": "CODEM (experimental)", "en": "CODEM (experimental)"},
+          "dataset": "business_demography_codem",
+          "numerator": {"business_collective": "$business_collective", "codem_rate": "net_growth_rate"}
+        }
+      ]
+    },
+    {
+      "id": "business_birth_rate",
+      "topic": "business",
+      "label": {"es": "Tasa de altas empresariales", "en": "Business birth rate"},
+      "description": {
+        "es": "Porcentaje trimestral de altas y reactivaciones sobre el parque activo de unidades legales empleadoras o trabajadores autónomos (estadística experimental CODEM del INE).",
+        "en": "Quarterly percentage of births and reactivations over active employer legal units or self-employed workers (INE experimental CODEM statistic)."
+      },
+      "unit": "%",
+      "kind": "ratio",
+      "options": [
+        {
+          "dimension": "business_collective",
+          "values": ["employers", "self_employed"],
+          "default": "employers"
+        }
+      ],
+      "facets": [
+        {
+          "id": "codem",
+          "label": {"es": "CODEM (experimental)", "en": "CODEM (experimental)"},
+          "dataset": "business_demography_codem",
+          "numerator": {"business_collective": "$business_collective", "codem_rate": "birth_rate"}
+        }
+      ]
+    },
+    {
+      "id": "business_death_rate",
+      "topic": "business",
+      "label": {"es": "Tasa de bajas empresariales", "en": "Business death rate"},
+      "description": {
+        "es": "Porcentaje trimestral de bajas sobre el parque activo de unidades legales empleadoras o trabajadores autónomos (estadística experimental CODEM del INE).",
+        "en": "Quarterly percentage of business deaths over active employer legal units or self-employed workers (INE experimental CODEM statistic)."
+      },
+      "unit": "%",
+      "kind": "ratio",
+      "options": [
+        {
+          "dimension": "business_collective",
+          "values": ["employers", "self_employed"],
+          "default": "employers"
+        }
+      ],
+      "facets": [
+        {
+          "id": "codem",
+          "label": {"es": "CODEM (experimental)", "en": "CODEM (experimental)"},
+          "dataset": "business_demography_codem",
+          "numerator": {"business_collective": "$business_collective", "codem_rate": "death_rate"}
+        }
+      ]
+    },
+    {
+      "id": "companies_cnae2025",
+      "topic": "business",
+      "label": {"es": "Empresas (CNAE-2025)", "en": "Companies (CNAE-2025)"},
+      "description": {
+        "es": "Empresas activas a 1 de enero de 2026 en el municipio de su sede social, por actividad principal según la nueva CNAE-2025 (DIRCE, INE). Los municipios ocultos por secreto estadístico (menos de 4 empresas) están imputados.",
+        "en": "Active companies on 1 January 2026 in the municipality of their registered seat, by main activity under the new CNAE-2025 (DIRCE, INE). Municipalities hidden for statistical secrecy (under 4 companies) are imputed."
+      },
+      "unit": "empresas",
+      "kind": "count",
+      "options": [
+        {
+          "dimension": "activity_group_2025",
+          "values": [
+            "total",
+            "industry",
+            "construction",
+            "trade_transport_hospitality",
+            "other_services",
+            "information_communication",
+            "finance_insurance",
+            "real_estate",
+            "professional_technical",
+            "education_health_social",
+            "other_personal_services"
+          ],
+          "default": "total",
+          "control": "select"
+        }
+      ],
+      "facets": [
+        {
+          "id": "dirce_2025",
+          "label": {"es": "DIRCE (CNAE-2025)", "en": "DIRCE (CNAE-2025)"},
+          "dataset": "companies_cnae2025",
+          "numerator": {"activity_group_2025": "$activity_group_2025"}
+        }
+      ]
+    },
+    {
+      "id": "companies_cnae2025_share",
+      "topic": "business",
+      "label": {"es": "Proporción de empresas por actividad (CNAE-2025)", "en": "Share of companies by activity (CNAE-2025)"},
+      "measure_of": "companies_cnae2025",
+      "description": {
+        "es": "Porcentaje de empresas en cada actividad principal CNAE-2025 sobre el total de empresas del municipio, a 1 de enero de 2026. Disponible en los municipios con desglose publicado por el INE, provincias, comunidades y España.",
+        "en": "Share of companies in each CNAE-2025 main activity over all companies on 1 January 2026. Available for municipalities with an INE breakdown, provinces, autonomous communities and Spain."
+      },
+      "unit": "%",
+      "kind": "ratio",
+      "scale": 100,
+      "options": [
+        {
+          "dimension": "activity_group_2025",
+          "values": [
+            "industry",
+            "construction",
+            "trade_transport_hospitality",
+            "other_services",
+            "information_communication",
+            "finance_insurance",
+            "real_estate",
+            "professional_technical",
+            "education_health_social",
+            "other_personal_services"
+          ],
+          "default": "trade_transport_hospitality",
+          "control": "select"
+        }
+      ],
+      "facets": [
+        {
+          "id": "dirce_2025",
+          "label": {"es": "DIRCE (CNAE-2025)", "en": "DIRCE (CNAE-2025)"},
+          "dataset": "companies_cnae2025",
+          "numerator": {"activity_group_2025": "$activity_group_2025"},
+          "denominator": {"activity_group_2025": "total"}
+        }
+      ]
+    },
+    {
+      "id": "companies_cnae2025_per_1000",
+      "topic": "business",
+      "label": {"es": "Empresas por 1.000 habitantes (CNAE-2025)", "en": "Companies per 1,000 residents (CNAE-2025)"},
+      "description": {
+        "es": "Empresas activas (CNAE-2025, 2026) por cada 1.000 habitantes según las cifras oficiales de población más recientes.",
+        "en": "Active companies (CNAE-2025, 2026) per 1,000 residents using the latest official population figures."
+      },
+      "unit": "empresas por 1.000 hab.",
+      "kind": "ratio",
+      "scale": 1000,
+      "options": [
+        {
+          "dimension": "activity_group_2025",
+          "values": [
+            "total",
+            "industry",
+            "construction",
+            "trade_transport_hospitality",
+            "other_services",
+            "information_communication",
+            "finance_insurance",
+            "real_estate",
+            "professional_technical",
+            "education_health_social",
+            "other_personal_services"
+          ],
+          "default": "total",
+          "control": "select"
+        }
+      ],
+      "facets": [
+        {
+          "id": "dirce_2025",
+          "label": {"es": "DIRCE (CNAE-2025)", "en": "DIRCE (CNAE-2025)"},
+          "dataset": "companies_cnae2025",
+          "numerator": {"activity_group_2025": "$activity_group_2025"},
+          "denominator": {"dataset": "population_official", "filter": {"sex": "total"}}
+        }
+      ]
+    }
+  ]
+}

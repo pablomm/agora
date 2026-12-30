@@ -1,0 +1,158 @@
+{
+  "$comment": "Catalogue entries this pipeline provides, to be ingested into the Agora catalogue. Run details are in each dataset's meta.json.",
+  "topics": [
+    {
+      "id": "public_finance",
+      "label": {
+        "es": "Hacienda local",
+        "en": "Local finance"
+      },
+      "position": 0
+    }
+  ],
+  "dimensions": [
+    {
+      "id": "public_finance_metric",
+      "label": {
+        "es": "Magnitud",
+        "en": "Metric"
+      },
+      "values": {
+        "debt": "Deuda viva"
+      },
+      "order": [
+        "debt"
+      ]
+    }
+  ],
+  "datasets": [
+    {
+      "id": "municipal_debt",
+      "description": {
+        "es": "Deuda viva de cada ayuntamiento a 31 de diciembre, en euros, desde 2008 hasta 2025. Mide el endeudamiento financiero de los gobiernos municipales según la metodología del Protocolo de Déficit Excesivo (préstamos, créditos y valores representativos de deuda). Solo incluye ayuntamientos: quedan fuera diputaciones, cabildos, consejos insulares y mancomunidades.",
+        "en": "Outstanding financial debt of each municipal council (ayuntamiento) on 31 December, in euros, from 2008 to 2025. It measures local government indebtedness under the Excessive Deficit Procedure methodology (loans, credits and debt securities). It covers municipal councils only, excluding provincial councils, island councils and intermunicipal associations."
+      },
+      "processing": {
+        "es": "De los ficheros anuales de Deuda viva de las Entidades Locales (Ayuntamientos) del Ministerio de Hacienda (CDI). Los importes originales, publicados en miles de euros, se multiplican por 1.000 para expresarlos en euros. Se conservan los códigos de los municipios fusionados en los años en los que existieron (Cesuras y Oza dos Ríos hasta 2013; Cerdedo y Cotobade hasta 2016) para que coincidan con las cifras oficiales de población de cada año. Provincias, comunidades autónomas y España se obtienen sumando sus municipios (sin incluir las partidas de conciliación no desagregadas de 2008–2010).",
+        "en": "From the Ministry of Finance's (CDI) annual Outstanding Debt of Local Entities (Ayuntamientos) workbooks. Original figures, published in thousands of euros, are multiplied by 1,000 into euros. Pre-merger municipality codes are kept for the years they existed (Cesuras and Oza dos Ríos up to 2013; Cerdedo and Cotobade up to 2016) so they match each year's official population figures. Provinces, autonomous communities and Spain are summed from their municipalities (excluding the unallocated 2008–2010 reconciliation lines)."
+      },
+      "keywords": {
+        "es": [
+          "deuda viva",
+          "deuda municipal",
+          "hacienda local",
+          "ayuntamientos",
+          "endeudamiento",
+          "finanzas municipales"
+        ],
+        "en": [
+          "municipal debt",
+          "local public finance",
+          "outstanding debt",
+          "local government",
+          "indebtedness"
+        ]
+      },
+      "title": "Deuda viva de los ayuntamientos a 31 de diciembre (Ministerio de Hacienda)",
+      "publisher": {
+        "name": "Ministerio de Hacienda",
+        "url": "https://www.hacienda.gob.es"
+      },
+      "source": {
+        "kind": "file",
+        "operation": "Deuda viva de las Entidades Locales (Ayuntamientos)",
+        "url": "https://www.hacienda.gob.es/es-ES/CDI/Paginas/SistemasFinanciacionDeuda/InformacionEELLs/DeudaViva.aspx",
+        "method": "annual Excel files converted from thousands of euros to euros and summed from municipalities up to province, autonomous community and Spain"
+      },
+      "license": {
+        "id": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "terms_url": "https://www.hacienda.gob.es/es-ES/Paginas/Avisolegal.aspx",
+        "attribution": "Elaboración propia con datos del Ministerio de Hacienda (Deuda viva de las Entidades Locales)."
+      },
+      "measure": {
+        "id": "municipal_debt",
+        "unit": "€",
+        "aggregation": "sum"
+      },
+      "dimensions": [
+        "public_finance_metric"
+      ],
+      "base_level": "municipality",
+      "levels": [
+        "municipality",
+        "province",
+        "autonomous_community",
+        "country"
+      ],
+      "periods": "2008–2025",
+      "validity": {
+        "kind": "yearly",
+        "as_of": "31 December"
+      },
+      "output": "processed/public_finance/municipal_debt/{level}.parquet"
+    }
+  ],
+  "variables": [
+    {
+      "id": "municipal_debt",
+      "topic": "public_finance",
+      "label": {
+        "es": "Deuda viva municipal",
+        "en": "Municipal outstanding debt"
+      },
+      "description": {
+        "es": "Deuda viva de los ayuntamientos a 31 de diciembre, en euros (criterio PDE). Cubre todos los municipios de España desde 2008 hasta 2025; no incluye diputaciones, cabildos ni mancomunidades.",
+        "en": "Outstanding debt of municipal councils on 31 December, in euros (EDP criteria). Covers all Spanish municipalities from 2008 to 2025; excludes provincial councils, island councils and intermunicipal associations."
+      },
+      "unit": "€",
+      "kind": "count",
+      "facets": [
+        {
+          "id": "hacienda",
+          "label": {
+            "es": "Ministerio de Hacienda",
+            "en": "Ministry of Finance"
+          },
+          "dataset": "municipal_debt",
+          "numerator": {
+            "public_finance_metric": "debt"
+          }
+        }
+      ]
+    },
+    {
+      "id": "municipal_debt_per_capita",
+      "topic": "public_finance",
+      "label": {
+        "es": "Deuda viva por habitante",
+        "en": "Municipal debt per capita"
+      },
+      "description": {
+        "es": "Deuda viva de los ayuntamientos a 31 de diciembre dividida entre las cifras oficiales de población del mismo año (euros por habitante). Permite comparar el endeudamiento municipal entre territorios de distinto tamaño.",
+        "en": "Outstanding municipal debt on 31 December divided by the same year's official population figures (euros per resident). Enables comparing municipal indebtedness across places of different size."
+      },
+      "unit": "€",
+      "kind": "ratio",
+      "facets": [
+        {
+          "id": "hacienda",
+          "label": {
+            "es": "Ministerio de Hacienda",
+            "en": "Ministry of Finance"
+          },
+          "dataset": "municipal_debt",
+          "numerator": {
+            "public_finance_metric": "debt"
+          },
+          "denominator": {
+            "dataset": "population_official",
+            "filter": {
+              "sex": "total"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

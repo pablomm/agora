@@ -3,7 +3,7 @@
 What data Agora has, where it comes from, and what's planned. One row per dataset (a table of
 values: `pipelines/data/processed/<pipeline>/<dataset>/{level}.parquet`).
 
-Coverage as in `api/data/catalog.sqlite` on 2026-10-27; rebuild the catalogue and update this file
+Coverage as in `api/data/catalog.sqlite` on 2026-12-29; rebuild the catalogue and update this file
 when a pipeline changes. Details (method, imputation, licence) live in each pipeline's README and
 `catalog.json`.
 
@@ -109,20 +109,67 @@ district, fitted to official totals.
 
 ### Housing (`housing`)
 
-INE: experimental statistic "Medición del número de viviendas turísticas en España y su capacidad"
-(web scraping of three of the main short-let platforms).
+INE (experimental tourist dwellings & IPVA) and MIVAU (SERPAVI rent reference prices, housing transactions and appraised value).
 
 | Dataset | What | Variables | Levels | Periods | Source tables | Status |
 |---|---|---|---|---|---|---|
 | `tourist_dwellings` | Tourist dwellings, beds, and share of all dwellings in the census (hidden where few) | `tourist_dwellings`, `tourist_dwellings_share`, `tourist_beds`, `tourist_beds_per_dwelling` | sec → es (every level as published) | 2020-08 – 2026-05, twice a year | Excel by district and section (one per period), 39363, 39366, 39364, 39365 | ✅ |
+| `rent_prices_serpavi` | Reference rent prices (€/m² and €/month, median/P25/P75), surface and witnesses by dwelling type | `rent_price_sqm`, `rent_price_monthly`, `rent_surface`, `rent_witnesses` | sec → ccaa (as published; Nav 2021+, Gip 2022+, PV 2024) | 2011–2024 | MIVAU SERPAVI (`bd_SERPAVI_2011-2024`) | ✅ |
+| `rent_index_ipva` | Rental housing price index (base 2015) and annual change | `rent_index_ipva`, `rent_index_ipva_change` | dist (capitals), mun >10k, prov → es (TRFC) | 2011–2024 | INE IPVA 432: 59056, 59058, 59060, 59061 | ✅ |
+| `housing_transactions` | Housing sales by tenure/age (total, free, protected, new, second-hand) | `housing_transactions`, `housing_transactions_per_1000`, `housing_transactions_new_share` | mun → es | 2004-03 – 2026-09, quarterly | MIVAU Boletín `34010210`–`34010250.xls` | ✅ |
+| `housing_appraised_value` | Appraised value (€/m²) of free-market housing by dwelling age | `housing_appraised_value` | mun >25k (306 mun) | 2005-03 – 2026-06, quarterly | MIVAU Boletín `35103500.xls` | ✅ |
 
-### Businesses (`businesses`)
+### Vital events and migrations (`demography_vital`)
 
-INE: Directorio Central de Empresas (DIRCE).
+INE: Estadística de Migraciones y Cambios de Residencia (EMCR, op. 455) and Movimiento Natural de la Población (MNP municipal summary).
+
+| Dataset | What | Variables | Levels | Periods | Source tables | Status |
+|---|---|---|---|---|---|---|
+| `migrations_emcr` | Total, external and internal migration balance by sex | `migration_balance`, `migration_balance_rate` | mun → es | 2021–2025 | INE EMCR 455: 69767 | ✅ |
+| `vital_events_mnp` | Births, deaths, marriages, late fetal deaths and natural balance | `births`, `birth_rate`, `deaths`, `death_rate`, `natural_balance`, `natural_balance_rate`, `marriages`, `marriage_rate` | mun → es | 1996–2025 | INE MNP: 82140 | ✅ |
+
+### Businesses and dynamics (`businesses`, `business_dynamics`)
+
+INE: Directorio Central de Empresas (DIRCE, CNAE-2009 & CNAE-2025) and Coyuntura Demográfica de Empresas (CODEM, experimental).
 
 | Dataset | What | Variables | Levels | Periods | Source tables | Status |
 |---|---|---|---|---|---|---|
 | `companies` | Active companies by main activity (11 groups; breakdown only for ~3,100 / ~1,300 municipalities); hidden municipalities imputed | `companies`, `companies_share`, `companies_per_1000` | mun → es | 2012–2025 | DIRCE 4721 | ✅ |
+| `companies_cnae2025` | Active companies by main activity (CNAE-2025, 11 groups); hidden cells imputed | `companies_cnae2025`, `companies_cnae2025_share`, `companies_cnae2025_per_1000` | mun → es | 2026 | DIRCE 82329 | ✅ |
+| `business_demography_codem` | Quarterly birth, death and net growth rates of employer companies and self-employed | `business_net_growth_rate`, `business_birth_rate`, `business_death_rate` | mun, es | 2026-03 – 2026-09, quarterly | INE CODEM 426: 82132, 82139 | ✅ |
+
+### Social Security (`social_security`)
+
+Ministerio de Inclusión, Seguridad Social y Migraciones (TGSS & INSS), 100% national coverage including Basque Country and Navarre.
+
+| Dataset | What | Variables | Levels | Periods | Source tables | Status |
+|---|---|---|---|---|---|---|
+| `ss_affiliates` | Social Security affiliates at month-end by regime (General, RETA, Agriculture, Domestic, Sea, Coal) | `ss_affiliates`, `ss_self_employed_share`, `ss_affiliates_rate` | mun → es | 2024-01 – 2026-11, monthly | TGSS `Muni{MM}{YYYY}.xlsx` | ✅ |
+| `ss_pensions` | Contributory pensions in force and mean monthly pension (€/month) | `pensions_mean`, `pensions_count` | mun → es | 2021-10 – 2025-01, quarterly | INSS `MU{YYYY}{MM}.xlsx` | ✅ |
+
+### Local public finance and aggregated cadastre (`public_finance`, `cadastre_stats`)
+
+Ministerio de Hacienda (CDI municipal debt) and Dirección General del Catastro (annual municipal aggregates, Territorio Común).
+
+| Dataset | What | Variables | Levels | Periods | Source tables | Status |
+|---|---|---|---|---|---|---|
+| `municipal_debt` | Outstanding municipal debt (Ayuntamientos, PDE) and debt per capita | `municipal_debt`, `municipal_debt_per_capita` | mun → es | 2008–2025 | Hacienda `deuda-viva-ayuntamientos-{YYYY}12.xlsx` | ✅ |
+| `cadastre_urban_uses` | Urban properties and cadastral value (€) across 8 main uses (TRFC) | `cadastral_properties`, `cadastral_value`, `cadastral_value_per_property` | mun → es (TRFC, 7,608 mun) | 2012–2026 | Catastro `URBANA{YYYY}.xls` | ✅ |
+| `cadastre_parcels` | Urban parcels: total, vacant plots and built parcels (TRFC) | `cadastral_vacant_plots_share` | mun → es (TRFC, 7,608 mun) | 2012–2026 | Catastro `PARCELAS{YYYY}.xls` | ✅ |
+| `cadastre_revision` | Year of last cadastral valuation revision (ponencia, TRFC) | `cadastral_last_revision` | mun (TRFC, 7,608 mun) | 2012–2026 | Catastro `URBANA{YYYY}.xls` | ✅ |
+| `cadastre_rural` | Rural cadastral area (ha) and cadastral value (€, TRFC) | `cadastral_rural_area`, `cadastral_rural_value` | mun → es (TRFC, 7,608 mun) | 2012–2026 | Catastro `RUSTICA{YYYY}.xls` | ✅ |
+
+### Connectivity, security, urban and territory indicators (`connectivity`, `security`, `urban_indicators`, `territory_indicators`)
+
+SETELECO (broadband & 5G), Ministerio del Interior (crime), INE Urban Audit, Eurostat GISCO LAU and IGN IGR Poblaciones (NGMEP).
+
+| Dataset | What | Variables | Levels | Periods | Source tables | Status |
+|---|---|---|---|---|---|---|
+| `broadband_coverage` | Fixed broadband (FTTH, ≥100 Mbps, ≥1 Gbps, HFC, FWA) and mobile (4G, 5G, 5G 3.5 GHz) dwelling coverage | `fixed_broadband_coverage`, `mobile_coverage` | mun → es | 2021–2025 | SETELECO `Cobertura_BA_España_2021-2025…xlsx` | ✅ |
+| `crime_balance` | Annual criminal offences (19 categories: conventional & cybercrime) and rates per 1,000 residents | `crime_offenses`, `crime_rate` | mun >20k (431 mun), prov → es | 2016–2025 | Interior SES `jaxiPx` Q4 balances | ✅ |
+| `urban_life_expectancy`, `urban_fertility`, `urban_land_use`, `urban_commute`, `urban_housing_price`, `urban_rent`, `urban_crime` | Life expectancy, fertility, urban land use, commute mode/duration, housing prices, monthly rent and urban crime | `life_expectancy_urban`, `urban_fertility_rate`, `urban_land_use_share`, `commute_mode_share`, `commute_duration`, `urban_housing_price`, `urban_rent_monthly`, `urban_crime_rate` | mun >20k (126–433 mun), es | 2010–2025 (per indicator) | INE Urban Audit 10: 69329, 69330, 69333, 69334 | ✅ |
+| `eurostat_lau` | EU territorial typology (DEGURBA, coastal, FUA, Urban Audit city) and surface area (km²) | `urbanisation_degree`, `coastal_municipality`, `functional_urban_area`, `urban_audit_city`, `surface_area` | mun → es (`area_km2`) | 2025 | Eurostat GISCO `EU-27-LAU-2025-NUTS-2024.xlsx` | ✅ |
+| `ngmep_geography` | Capital elevation (m), population nuclei and singular entities | `capital_altitude`, `population_nuclei`, `singular_entities` | mun → es (counts) | 2026 | IGN OGC API Features (`spaign_IGR_Poblaciones`) | ✅ |
 
 ## Geography and reference data
 
@@ -148,9 +195,9 @@ New sources go here first. When one is done, move it to its section above.
 | Cadastral data per parcel | Year built, floor area, use… per urban parcel | parcel (13.2 M) | Yearly | Catastro | Needs a way to serve values by area: see [TODO.md](TODO.md#data-by-cadastral-parcel) | 💡 |
 | Censo 2021 en cuadrículas de 1 km² | Population on Eurostat's 1 km grid | 1 km cell (new level) | 2021 (2011 also exists) | INE | Not administrative: a new geometry, independent of boundary changes | 💡 |
 | Nomenclátor | Population by singular entity and nucleus (Padrón) | Below mun (new level) | Yearly | INE | INE has no polygons: points, or IGN's population nuclei | 💡 |
-| IPVA (experimental) | Rent price index and levels, from tax records | mun, districts of provincial capitals | Yearly, from 2015 | INE | The Housing Ministry's rent index reaches census sections (another publisher) | 💡 |
-| Movimiento Natural de la Población | Births, deaths, marriages; natural balance | mun (threshold to check) → es | Yearly | INE | Check which municipalities INE publishes | 💡 |
-| Estadística de Variaciones Residenciales | Arrivals and departures (domestic and abroad) | mun (threshold to check) → es | Yearly | INE | Migration flows, complements the census's previous residence | 💡 |
-| Padrón by census section before 2021 | Population by sex and age per section, extending series back | sec | Years to check | INE | Sections were drawn differently: needs matching to today's | 💡 |
 | Censo Agrario 2020 | Farms, utilised agricultural area, livestock | mun → es | 2020 (and 2009) | INE | | 💡 |
-| Movilidad con teléfonos móviles (experimental) | Daily trips between mobility areas | Mobility areas (groups of sections) | Selected periods | INE | Origin–destination: a different kind of layer (flows) | 💡 |
+| Movilidad con teléfonos móviles (MITMS Big Data v2) | Daily O-D trips, overnight stays / floating population, commuting balance | dist_mitma / mun_mitma | 2022–present, daily | MITMS | Public AWS S3 (`mitma-movilidad-v2`), supersedes closed INE experimental study | 💡 |
+| Resultados Electorales (Infoelectoral) | Votes, turnout and seats across General, Municipal and European elections | mesa → sec, mun | 1977–2024 | Mº Interior | Open ZIP mirror (`infoelectoral-mirror`); requires party/section harmonisation | 💡 |
+| AEAT IRPF y Vivienda por Código Postal | Tax income structure, rental yield and real sale prices €/m² | cp (~900), mun >20k (TRFC) | 2013–2024 | AEAT | Populates existing `postal_codes` geometry layer | 💡 |
+| MITECO SNCZI, Red Natura, Servicios y Copernicus CLC+ | Flood risk, protected areas, service travel times, 10m land use & CSIC PTI-grid climate | sec, mun | Multi-period | MITECO / Copernicus / CSIC | Geospatial overlays & zonal statistics | 💡 |
+| Hacienda CONPREL y DGT Parque Móvil | Municipal budgets/liquidations and vehicle fleet with DGT environmental labels | mun → es | Yearly | Hacienda / DGT | `.mdb` parsing (`CONPREL`) and anti-bot download handling (`DGT`) | 💡 |

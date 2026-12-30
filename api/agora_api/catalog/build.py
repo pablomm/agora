@@ -677,8 +677,8 @@ def build(target: Path = CATALOG_DB) -> Path:
                 "INSERT INTO dimension_values VALUES (?, ?, ?, ?, ?)",
                 [(dimension["id"], code, dimension["values"][code], position, parents.get(code)) for position, code in enumerate(order)],
             )
-        # Statistical datasets (with a measure) are queryable by level and period; the rest are
-        # geometries (with a geometry), listed with their files.
+        # Statistical datasets (with a measure) are queryable by level and period; geometries have
+        # spatial boundaries; reference datasets are tabular Parquet mirrors (e.g. investigation).
         for dataset in catalog.get("datasets", []):
             if "measure" in dataset:
                 rows = coverage(con, dataset["id"], dataset["output"])
@@ -692,6 +692,17 @@ def build(target: Path = CATALOG_DB) -> Path:
                     continue
                 insert_dataset(db, con, dataset, pipeline, "geometry", files, places=places)
                 log.info("%s: %d files", dataset["id"], len(files))
+            elif dataset.get("kind") == "reference":
+                output = dataset["output"]
+                template = output if isinstance(output, str) else output["path"]
+                path = PROCESSED_DIR / template.replace("processed/", "", 1)
+                if not path.exists():
+                    log.warning("%s: no files on disk, left out", dataset["id"])
+                    continue
+                row_count = int(con.execute(f"SELECT count(*) FROM '{path}'").fetchone()[0])
+                files = [(Path(template).stem, label(dataset["title"], "es"), template, None, row_count, path.stat().st_size)]
+                insert_dataset(db, con, dataset, pipeline, "reference", files)
+                log.info("%s: %d rows", dataset["id"], row_count)
         for variable in catalog.get("variables", []):
             db.execute(
                 "INSERT INTO variables VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",

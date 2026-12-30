@@ -1,0 +1,173 @@
+{
+  "$comment": "Catalogue entries this pipeline provides, to be ingested into the Agora catalogue. Run details are in each dataset's meta.json.",
+  "topics": [
+    {
+      "id": "connectivity",
+      "label": {
+        "es": "Conectividad",
+        "en": "Connectivity"
+      },
+      "position": 0
+    }
+  ],
+  "dimensions": [
+    {
+      "id": "connectivity_tech",
+      "label": {
+        "es": "Tecnología o velocidad",
+        "en": "Technology or speed"
+      },
+      "values": {
+        "ftth": "Fibra óptica (FTTH)",
+        "speed_100mbps": "Velocidad ≥ 100 Mbps",
+        "speed_1gbps": "Velocidad ≥ 1 Gbps",
+        "speed_30mbps": "Velocidad ≥ 30 Mbps",
+        "hfc": "Cable (HFC)",
+        "fixed_wireless": "Inalámbrico fijo",
+        "mobile_5g": "Móvil 5G",
+        "mobile_5g_3500": "Móvil 5G (banda 3,5 GHz)",
+        "mobile_4g": "Móvil 4G"
+      },
+      "order": [
+        "ftth",
+        "speed_100mbps",
+        "speed_1gbps",
+        "speed_30mbps",
+        "hfc",
+        "fixed_wireless",
+        "mobile_5g",
+        "mobile_5g_3500",
+        "mobile_4g"
+      ]
+    }
+  ],
+  "datasets": [
+    {
+      "id": "broadband_coverage",
+      "description": {
+        "es": "Porcentaje de viviendas con cobertura de redes fijas de banda ancha (fibra óptica FTTH, cable HFC, inalámbrico fijo y umbrales de velocidad ≥30 Mbps, ≥100 Mbps y ≥1 Gbps) y de redes móviles (4G, 5G y 5G en la banda de 3,5 GHz) en todos los municipios, provincias, comunidades autónomas y en el conjunto de España, anualmente en junio desde 2021 hasta 2025. Sirve para medir la brecha digital territorial y el despliegue de fibra y 5G.",
+        "en": "Percentage of dwellings covered by fixed broadband networks (FTTH fibre, HFC cable, fixed wireless, and ≥30 Mbps, ≥100 Mbps and ≥1 Gbps speed thresholds) and mobile networks (4G, 5G and 5G in the 3.5 GHz band) across all municipalities, provinces, autonomous communities and Spain, yearly in June from 2021 to 2025. Measures the territorial digital divide and fibre/5G rollout."
+      },
+      "processing": {
+        "es": "Del informe anual de Cobertura de Banda Ancha en España de SETELECO (Ministerio para la Transformación Digital y de la Función Pública), hojas %viviendas (metodología georreferenciada a nivel de parcela catastral vigente desde junio de 2021). Todos los niveles —municipio, provincia, comunidad autónoma y España— se mantienen tal como los publica SETELECO, sin agregaciones propias, expresados en porcentaje de 0 a 100. La cobertura ≥1 Gbps se publica desde 2022 y 5G en la banda de 3,5 GHz desde 2023.",
+        "en": "From SETELECO's annual Broadband Coverage in Spain workbook (Ministry for Digital Transformation and Public Service), `%viviendas` sheets (cadastral-parcel georeferenced methodology used since June 2021). Every level —municipality, province, autonomous community and Spain— is kept directly as published by SETELECO, expressed as percentages from 0 to 100. Coverage ≥1 Gbps is published from 2022 and 5G 3.5 GHz from 2023."
+      },
+      "keywords": {
+        "es": ["banda ancha", "fibra óptica", "FTTH", "5G", "4G", "conectividad", "brecha digital", "SETELECO"],
+        "en": ["broadband", "fibre", "FTTH", "5G", "4G", "connectivity", "digital divide", "SETELECO"]
+      },
+      "title": "Cobertura de banda ancha fija y móvil por municipio, provincia, comunidad y España (SETELECO)",
+      "publisher": {
+        "name": "SETELECO (Ministerio para la Transformación Digital y de la Función Pública)",
+        "url": "https://avance.digital.gob.es/banda-ancha/cobertura/"
+      },
+      "source": {
+        "kind": "seteleco_excel",
+        "url": "https://digital.gob.es/content/dam/portal-mtdfp/avance-digital/telecomunicacion-e-infraestructuras-digitales/areas_interes/banda-ancha/cobertura/documents/Cobertura_BA_Espa%C3%B1a_2021-2025_MUN_PROV_CCAA_Nacional_datosgob_DEF.xlsx",
+        "method": "every level (municipality, province, autonomous community and Spain) taken directly as published from the %viviendas sheets and scaled from [0, 1] to [0, 100]"
+      },
+      "license": {
+        "id": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "terms_url": "https://digital.gob.es/portal-mtdfp/es/aviso-legal",
+        "attribution": "Secretaría de Estado de Telecomunicaciones e Infraestructuras Digitales (SETELECO), Ministerio para la Transformación Digital y de la Función Pública."
+      },
+      "measure": {
+        "id": "broadband_coverage",
+        "unit": "%",
+        "aggregation": "none"
+      },
+      "dimensions": ["connectivity_tech"],
+      "base_level": "municipality",
+      "levels": ["municipality", "province", "autonomous_community", "country"],
+      "periods": "2021–2025",
+      "validity": {
+        "kind": "yearly",
+        "as_of": "June"
+      },
+      "output": "processed/connectivity/broadband_coverage/{level}.parquet"
+    }
+  ],
+  "variables": [
+    {
+      "id": "fixed_broadband_coverage",
+      "topic": "connectivity",
+      "label": {
+        "es": "Cobertura de banda ancha fija",
+        "en": "Fixed broadband coverage"
+      },
+      "description": {
+        "es": "Porcentaje de viviendas catastradas con cobertura de banda ancha fija en junio de cada año (2021–2025; ≥1 Gbps desde 2022), por tecnología (FTTH, cable HFC, inalámbrico fijo) o umbral de velocidad en condiciones de máxima demanda (≥30 Mbps, ≥100 Mbps, ≥1 Gbps), según SETELECO.",
+        "en": "Percentage of cadastral dwellings covered by fixed broadband in June each year (2021–2025; ≥1 Gbps from 2022), by technology (FTTH fibre, HFC cable, fixed wireless) or peak-demand speed threshold (≥30 Mbps, ≥100 Mbps, ≥1 Gbps), from SETELECO."
+      },
+      "unit": "%",
+      "kind": "ratio",
+      "options": [
+        {
+          "dimension": "connectivity_tech",
+          "values": [
+            "ftth",
+            "speed_100mbps",
+            "speed_1gbps",
+            "speed_30mbps",
+            "hfc",
+            "fixed_wireless"
+          ],
+          "default": "ftth",
+          "control": "select"
+        }
+      ],
+      "facets": [
+        {
+          "id": "seteleco",
+          "label": {
+            "es": "SETELECO",
+            "en": "SETELECO"
+          },
+          "dataset": "broadband_coverage",
+          "numerator": {
+            "connectivity_tech": "$connectivity_tech"
+          }
+        }
+      ]
+    },
+    {
+      "id": "mobile_coverage",
+      "topic": "connectivity",
+      "label": {
+        "es": "Cobertura móvil",
+        "en": "Mobile coverage"
+      },
+      "description": {
+        "es": "Porcentaje de viviendas catastradas con cobertura de redes móviles 4G, 5G (2021–2025) y 5G en la banda de 3,5 GHz (2023–2025) en junio de cada año, según SETELECO.",
+        "en": "Percentage of cadastral dwellings covered by 4G, 5G (2021–2025) and 5G 3.5 GHz band (2023–2025) mobile networks in June each year, from SETELECO."
+      },
+      "unit": "%",
+      "kind": "ratio",
+      "options": [
+        {
+          "dimension": "connectivity_tech",
+          "values": [
+            "mobile_5g",
+            "mobile_5g_3500",
+            "mobile_4g"
+          ],
+          "default": "mobile_5g"
+        }
+      ],
+      "facets": [
+        {
+          "id": "seteleco",
+          "label": {
+            "es": "SETELECO",
+            "en": "SETELECO"
+          },
+          "dataset": "broadband_coverage",
+          "numerator": {
+            "connectivity_tech": "$connectivity_tech"
+          }
+        }
+      ]
+    }
+  ]
+}

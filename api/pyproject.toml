@@ -9,6 +9,7 @@ dependencies = [
   "duckdb>=1.1",
   "mcp>=1.2",
   "pyarrow>=17",
+  "pypdf>=5",
 ]
 
 [project.optional-dependencies]
@@ -23,6 +24,7 @@ include = ["agora_api*"]
 
 [tool.setuptools.package-data]
 "agora_api.catalog" = ["schema.sql"]
+"agora_api.investigation" = ["schema.sql"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -1,0 +1,254 @@
+{
+  "$comment": "Reference Parquet snapshots of Agora's investigative journalism relational database (investigation.sqlite). Indexed cleanly by agora_api.catalog.build.",
+  "topics": [
+    {"id": "investigation", "label": {"es": "Investigación pública", "en": "Public investigation"}, "position": 99}
+  ],
+  "datasets": [
+    {
+      "id": "investigation_public_organisms",
+      "kind": "reference",
+      "entity_type": "public_organism",
+      "title": {"es": "Organismos públicos enlazados (DIR3 / NIF / INE)", "en": "Linked public organisms (DIR3 / NIF / INE)"},
+      "description": {
+        "es": "Directorio normalizado de organismos públicos contratantes y concedentes de subvenciones (AGE, CCAA, EELL, universidades) con códigos DIR3, NIF y territorio.",
+        "en": "Normalized directory of Spanish public contracting and grant-making organisms with DIR3, NIF, and territory links."
+      },
+      "processing": {
+        "es": "Instantánea Parquet exportada desde investigation.sqlite combinando DIR3 (FACe/CTT), municipios.csv, PLACSP y BDNS.",
+        "en": "Parquet snapshot exported from investigation.sqlite combining DIR3 (FACe/CTT), municipios.csv, PLACSP, and BDNS."
+      },
+      "keywords": {"es": ["organismos públicos", "DIR3", "sector público"], "en": ["public organisms", "DIR3", "public sector"]},
+      "topics": ["investigation"],
+      "publisher": {"name": "Agora"},
+      "source": {"kind": "derived", "url": "https://proveedores.face.gob.es/api/v1/relations.csv"},
+      "license": {"id": "CC-BY-4.0", "url": "https://creativecommons.org/licenses/by/4.0/", "attribution": "CC BY 4.0 Agora · fuentes oficiales (DIR3/FACe, PLACSP, BDNS)"},
+      "validity": {"kind": "current"},
+      "output": {
+        "path": "processed/investigation/public_organisms.parquet",
+        "format": "Parquet",
+        "fields": [
+          {"name": "id", "type": "string", "description": {"es": "Identificador canónico del organismo.", "en": "Canonical organism ID."}},
+          {"name": "dir3_code", "type": "string", "description": {"es": "Código DIR3.", "en": "DIR3 code."}},
+          {"name": "nif", "type": "string", "description": {"es": "NIF del organismo.", "en": "Organism NIF."}},
+          {"name": "name", "type": "string", "description": {"es": "Denominación oficial.", "en": "Official name."}},
+          {"name": "admin_level", "type": "string", "description": {"es": "Nivel administrativo (age, ccaa, local…).", "en": "Administrative level."}},
+          {"name": "territory_id", "type": "string", "description": {"es": "Territorio enlazado en Agora.", "en": "Linked Agora territory ID."}}
+        ]
+      }
+    },
+    {
+      "id": "investigation_companies",
+      "kind": "reference",
+      "entity_type": "company",
+      "title": {"es": "Empresas adjudicatarias y beneficiarias (PLACSP / BDNS / BORME)", "en": "Awardee and beneficiary companies (PLACSP / BDNS / BORME)"},
+      "description": {
+        "es": "Empresas enlazadas entre contratación pública, subvenciones y actos mercantiles del BORME.",
+        "en": "Companies linked across public procurement, subsidies, and BORME corporate records."
+      },
+      "processing": {
+        "es": "Instantánea Parquet exportada desde investigation.sqlite con normalización de NIF y denominación social.",
+        "en": "Parquet snapshot exported from investigation.sqlite with normalized NIF and corporate names."
+      },
+      "keywords": {"es": ["empresas", "NIF", "BORME", "contratistas"], "en": ["companies", "NIF", "BORME", "contractors"]},
+      "topics": ["investigation"],
+      "publisher": {"name": "Agora"},
+      "source": {"kind": "derived", "url": "https://contrataciondelestado.es/"},
+      "license": {"id": "CC-BY-4.0", "url": "https://creativecommons.org/licenses/by/4.0/", "attribution": "CC BY 4.0 Agora · fuentes oficiales (PLACSP, BDNS, BORME)"},
+      "validity": {"kind": "current"},
+      "output": {
+        "path": "processed/investigation/companies.parquet",
+        "format": "Parquet",
+        "fields": [
+          {"name": "id", "type": "string", "description": {"es": "Identificador canónico de empresa.", "en": "Canonical company ID."}},
+          {"name": "nif", "type": "string", "description": {"es": "NIF/CIF normalizado.", "en": "Normalized NIF/CIF."}},
+          {"name": "name", "type": "string", "description": {"es": "Razón social.", "en": "Company name."}},
+          {"name": "territory_id", "type": "string", "description": {"es": "Territorio enlazado.", "en": "Linked territory ID."}}
+        ]
+      }
+    },
+    {
+      "id": "investigation_contracts",
+      "kind": "reference",
+      "entity_type": "contract",
+      "title": {"es": "Contratos públicos (Estado y CCAA: PLACSP y portales autonómicos)", "en": "Public procurement contracts (State & CCAA)"},
+      "description": {
+        "es": "Licitaciones y adjudicaciones normalizadas procedentes de PLACSP (feeds 643, 1044, 1143) y portales de contratación autonómicos.",
+        "en": "Normalized public tenders and awards from PLACSP (feeds 643, 1044, 1143) and regional procurement portals."
+      },
+      "processing": {
+        "es": "Instantánea Parquet exportada desde investigation.sqlite con enlaces a organismo, territorio y adjudicatario.",
+        "en": "Parquet snapshot exported from investigation.sqlite with organism, territory, and awardee links."
+      },
+      "keywords": {"es": ["contratación pública", "PLACSP", "licitaciones", "contratos menores"], "en": ["public procurement", "PLACSP", "tenders"]},
+      "topics": ["investigation"],
+      "publisher": {"name": "Agora"},
+      "source": {"kind": "derived", "url": "https://contrataciondelestado.es/sindicacion/"},
+      "license": {"id": "CC-BY-4.0", "url": "https://creativecommons.org/licenses/by/4.0/", "attribution": "CC BY 4.0 Agora · PLACSP y portales autonómicos"},
+      "validity": {"kind": "current"},
+      "output": {
+        "path": "processed/investigation/contracts.parquet",
+        "format": "Parquet",
+        "fields": [
+          {"name": "id", "type": "string", "description": {"es": "Identificador de contrato.", "en": "Contract ID."}},
+          {"name": "expediente", "type": "string", "description": {"es": "Código de expediente.", "en": "Tender dossier code."}},
+          {"name": "organism_id", "type": "string", "description": {"es": "Organismo contratante.", "en": "Contracting organism ID."}},
+          {"name": "title", "type": "string", "description": {"es": "Objeto del contrato.", "en": "Contract title."}},
+          {"name": "award_amount", "type": "double", "description": {"es": "Importe de adjudicación sin IVA (EUR).", "en": "Award amount ex-VAT (EUR)."}},
+          {"name": "winner_company_id", "type": "string", "description": {"es": "Empresa adjudicataria.", "en": "Winning company ID."}}
+        ]
+      }
+    },
+    {
+      "id": "investigation_subsidies",
+      "kind": "reference",
+      "entity_type": "subsidy",
+      "title": {"es": "Subvenciones públicas (BDNS y portales autonómicos)", "en": "Public subsidies (BDNS & CCAA portals)"},
+      "description": {
+        "es": "Concesiones de subvenciones estatales, autonómicas y locales procedentes de la BDNS y registros autonómicos como RAISC.",
+        "en": "State, regional, and local subsidy grants from BDNS and regional portals such as RAISC."
+      },
+      "processing": {
+        "es": "Instantánea Parquet exportada desde investigation.sqlite con enlaces a organismo concedente, beneficiario y territorio.",
+        "en": "Parquet snapshot exported from investigation.sqlite with grantor organism, beneficiary, and territory links."
+      },
+      "keywords": {"es": ["subvenciones", "BDNS", "ayudas públicas", "RAISC"], "en": ["subsidies", "BDNS", "grants"]},
+      "topics": ["investigation"],
+      "publisher": {"name": "Agora"},
+      "source": {"kind": "derived", "url": "https://www.infosubvenciones.es/bdnstrans/"},
+      "license": {"id": "CC-BY-4.0", "url": "https://creativecommons.org/licenses/by/4.0/", "attribution": "CC BY 4.0 Agora · BDNS / SNPSAP y portales autonómicos"},
+      "validity": {"kind": "current"},
+      "output": {
+        "path": "processed/investigation/subsidies.parquet",
+        "format": "Parquet",
+        "fields": [
+          {"name": "id", "type": "string", "description": {"es": "Identificador de concesión.", "en": "Subsidy ID."}},
+          {"name": "bdns_convocatoria_id", "type": "string", "description": {"es": "Código de convocatoria BDNS.", "en": "BDNS call ID."}},
+          {"name": "organism_id", "type": "string", "description": {"es": "Organismo concedente.", "en": "Granting organism ID."}},
+          {"name": "title", "type": "string", "description": {"es": "Objeto / convocatoria.", "en": "Call title."}},
+          {"name": "amount", "type": "double", "description": {"es": "Importe concedido (EUR).", "en": "Granted amount (EUR)."}}
+        ]
+      }
+    },
+    {
+      "id": "investigation_boe_events",
+      "kind": "reference",
+      "entity_type": "boe_event",
+      "title": {"es": "Disposiciones y actos del BOE y BORME", "en": "BOE and BORME official gazette events"},
+      "description": {
+        "es": "Nombramientos, subvenciones, contratos y actos mercantiles extraídos del BOE y del BORME.",
+        "en": "Appointments, grants, procurement notices, and corporate acts extracted from BOE and BORME."
+      },
+      "processing": {
+        "es": "Instantánea Parquet exportada desde investigation.sqlite.",
+        "en": "Parquet snapshot exported from investigation.sqlite."
+      },
+      "keywords": {"es": ["BOE", "BORME", "nombramientos"], "en": ["BOE", "BORME", "gazette"]},
+      "topics": ["investigation"],
+      "publisher": {"name": "Agora"},
+      "source": {"kind": "derived", "url": "https://www.boe.es/datosabiertos/"},
+      "license": {"id": "CC-BY-4.0", "url": "https://creativecommons.org/licenses/by/4.0/", "attribution": "CC BY 4.0 Agora · Agencia Estatal BOE"},
+      "validity": {"kind": "current"},
+      "output": {
+        "path": "processed/investigation/boe_events.parquet",
+        "format": "Parquet",
+        "fields": [
+          {"name": "id", "type": "string", "description": {"es": "Identificador del evento.", "en": "Event ID."}},
+          {"name": "gazette", "type": "string", "description": {"es": "Boletín (BOE / BORME).", "en": "Gazette."}},
+          {"name": "published_at", "type": "string", "description": {"es": "Fecha de publicación.", "en": "Publication date."}},
+          {"name": "title", "type": "string", "description": {"es": "Título del acto.", "en": "Event title."}}
+        ]
+      }
+    },
+    {
+      "id": "investigation_electoral_candidacies",
+      "kind": "reference",
+      "entity_type": "electoral_candidacy",
+      "title": {"es": "Candidaturas y listas electorales", "en": "Electoral candidacies and candidate lists"},
+      "description": {
+        "es": "Candidatos en listas electorales oficiales vinculados con personas y territorios de Agora.",
+        "en": "Official electoral candidates linked to Agora people and territories."
+      },
+      "processing": {
+        "es": "Instantánea Parquet exportada desde investigation.sqlite.",
+        "en": "Parquet snapshot exported from investigation.sqlite."
+      },
+      "keywords": {"es": ["elecciones", "candidaturas", "listas electorales"], "en": ["elections", "candidates"]},
+      "topics": ["investigation"],
+      "publisher": {"name": "Agora"},
+      "source": {"kind": "derived", "url": "https://infoelectoral.interior.gob.es/"},
+      "license": {"id": "CC-BY-4.0", "url": "https://creativecommons.org/licenses/by/4.0/", "attribution": "CC BY 4.0 Agora · Ministerio del Interior"},
+      "validity": {"kind": "current"},
+      "output": {
+        "path": "processed/investigation/electoral_candidacies.parquet",
+        "format": "Parquet",
+        "fields": [
+          {"name": "id", "type": "string", "description": {"es": "Identificador de candidatura.", "en": "Candidacy ID."}},
+          {"name": "election_type", "type": "string", "description": {"es": "Tipo de proceso electoral.", "en": "Election type."}},
+          {"name": "party_name", "type": "string", "description": {"es": "Formación política.", "en": "Party name."}},
+          {"name": "person_id", "type": "string", "description": {"es": "Persona vinculada.", "en": "Linked person ID."}}
+        ]
+      }
+    },
+    {
+      "id": "investigation_public_officials",
+      "kind": "reference",
+      "entity_type": "public_official",
+      "title": {"es": "Cargos públicos y altos cargos de la administración", "en": "Public officials and senior administration appointees"},
+      "description": {
+        "es": "Altos cargos y directivos públicos nombrados en el BOE, Portal de Transparencia y portales autonómicos.",
+        "en": "Senior public officials from BOE, Transparency Portal, and regional registers."
+      },
+      "processing": {
+        "es": "Instantánea Parquet exportada desde investigation.sqlite.",
+        "en": "Parquet snapshot exported from investigation.sqlite."
+      },
+      "keywords": {"es": ["altos cargos", "cargos públicos", "transparencia"], "en": ["public officials", "transparency"]},
+      "topics": ["investigation"],
+      "publisher": {"name": "Agora"},
+      "source": {"kind": "derived", "url": "https://transparencia.gob.es/"},
+      "license": {"id": "CC-BY-4.0", "url": "https://creativecommons.org/licenses/by/4.0/", "attribution": "CC BY 4.0 Agora · Portal de Transparencia y BOE"},
+      "validity": {"kind": "current"},
+      "output": {
+        "path": "processed/investigation/public_officials.parquet",
+        "format": "Parquet",
+        "fields": [
+          {"name": "id", "type": "string", "description": {"es": "Identificador de cargo.", "en": "Official ID."}},
+          {"name": "person_id", "type": "string", "description": {"es": "Persona vinculada.", "en": "Linked person ID."}},
+          {"name": "role_title", "type": "string", "description": {"es": "Denominación del cargo.", "en": "Role title."}},
+          {"name": "organism_id", "type": "string", "description": {"es": "Organismo de adscripción.", "en": "Organism ID."}}
+        ]
+      }
+    },
+    {
+      "id": "investigation_entity_links",
+      "kind": "reference",
+      "entity_type": "entity_link",
+      "title": {"es": "Grafo de vínculos directos y conexiones débiles", "en": "Direct and inferred weak-link entity graph"},
+      "description": {
+        "es": "Aristas directas e inferidas (conexiones débiles multi-salto) entre organismos, empresas, personas y territorios.",
+        "en": "Direct and inferred multi-hop weak-link edges across organisms, companies, people, and territories."
+      },
+      "processing": {
+        "es": "Instantánea Parquet exportada desde investigation.sqlite.",
+        "en": "Parquet snapshot exported from investigation.sqlite."
+      },
+      "keywords": {"es": ["conexiones débiles", "grafo", "vínculos"], "en": ["weak links", "entity graph"]},
+      "topics": ["investigation"],
+      "publisher": {"name": "Agora"},
+      "source": {"kind": "derived", "url": "https://contrataciondelestado.es/"},
+      "license": {"id": "CC-BY-4.0", "url": "https://creativecommons.org/licenses/by/4.0/", "attribution": "CC BY 4.0 Agora"},
+      "validity": {"kind": "current"},
+      "output": {
+        "path": "processed/investigation/entity_links.parquet",
+        "format": "Parquet",
+        "fields": [
+          {"name": "id", "type": "string", "description": {"es": "Identificador de enlace.", "en": "Link ID."}},
+          {"name": "src_id", "type": "string", "description": {"es": "Nodo origen.", "en": "Source node ID."}},
+          {"name": "dst_id", "type": "string", "description": {"es": "Nodo destino.", "en": "Target node ID."}},
+          {"name": "link_kind", "type": "string", "description": {"es": "Tipo: direct o inferred_weak.", "en": "Link kind: direct or inferred_weak."}},
+          {"name": "confidence", "type": "double", "description": {"es": "Confianza en (0, 1].", "en": "Confidence score in (0, 1]."}}
+        ]
+      }
+    }
+  ]
+}

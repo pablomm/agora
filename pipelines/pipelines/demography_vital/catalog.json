@@ -1,0 +1,331 @@
+{
+  "$comment": "Catalogue entries for INE migration balances (EMCR) and municipal vital events (MNP). Reuses existing topics (`mobility`, `demography`) and dimension (`sex`).",
+  "dimensions": [
+    {
+      "id": "migration_scope",
+      "label": {"es": "Ámbito migratorio", "en": "Migration scope"},
+      "values": {
+        "total": "Saldo total",
+        "external": "Saldo exterior",
+        "internal": "Saldo interior"
+      },
+      "order": ["total", "external", "internal"]
+    },
+    {
+      "id": "vital_event",
+      "label": {"es": "Fenómeno demográfico", "en": "Vital event"},
+      "values": {
+        "births": "Nacimientos",
+        "deaths": "Defunciones",
+        "natural_balance": "Crecimiento vegetativo",
+        "marriages": "Matrimonios",
+        "late_fetal_deaths": "Muertes fetales tardías"
+      },
+      "order": ["births", "deaths", "natural_balance", "marriages", "late_fetal_deaths"]
+    }
+  ],
+  "datasets": [
+    {
+      "id": "migrations_emcr",
+      "title": "Saldos migratorios por municipio, sexo y tipo de saldo (EMCR)",
+      "description": {
+        "es": "Saldo migratorio anual (entradas menos salidas) por municipio, sexo y ámbito —total, exterior (con el extranjero) e interior (entre municipios de España)— desde 2021. Permite distinguir qué municipios ganan o pierden población por inmigración internacional o por movilidad interna dentro de España.",
+        "en": "Annual net migration (inflows minus outflows) by municipality, sex and scope —total, external (international) and internal (inter-municipal within Spain)— since 2021. It separates places gaining or losing residents through international migration from those driven by domestic moves."
+      },
+      "processing": {
+        "es": "De la Estadística de Migraciones y Cambios de Residencia (EMCR) del INE, tabla 69767, sin censuras por secreto estadístico. Municipios, provincias y España tal como los publica el INE; comunidades autónomas sumadas desde provincias. Comprobado que los municipios suman exactamente a provincias, las provincias a España y el saldo exterior más el interior al saldo total en todos los niveles.",
+        "en": "From INE's Migration and Changes of Residence Statistics (EMCR), table 69767, with no secrecy suppressions. Municipalities, provinces and Spain as INE publishes them; autonomous communities summed from provinces. Verified that municipalities sum exactly to provinces, provinces to Spain, and external plus internal balances to total at every level."
+      },
+      "keywords": {
+        "es": ["migraciones", "saldo migratorio", "EMCR", "inmigración", "emigración", "movilidad interior", "migración exterior"],
+        "en": ["migrations", "migration balance", "net migration", "EMCR", "internal migration", "external migration"]
+      },
+      "publisher": {"name": "INE", "url": "https://www.ine.es"},
+      "source": {
+        "kind": "ine_table",
+        "operation": "Estadística de Migraciones y Cambios de Residencia (EMCR)",
+        "tables": [69767],
+        "method": "municipalities, provinces and Spain as published; autonomous communities summed from provinces; checked that municipal sums equal provinces, province sums equal Spain, and external + internal = total"
+      },
+      "license": {
+        "id": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "terms_url": "https://ine.es/dyngs/AYU/index.htm?cid=125",
+        "attribution": "Elaboración propia con datos extraídos del sitio web del INE: www.ine.es"
+      },
+      "measure": {"id": "migration_balance", "unit": "personas", "aggregation": "sum"},
+      "dimensions": ["sex", "migration_scope"],
+      "base_level": "municipality",
+      "levels": ["municipality", "province", "autonomous_community", "country"],
+      "periods": "2021–2025",
+      "validity": {"kind": "yearly", "as_of": "calendar year"},
+      "output": "processed/demography_vital/migrations_emcr/{level}.parquet"
+    },
+    {
+      "id": "vital_events_mnp",
+      "title": "Fenómenos demográficos municipales: nacimientos, defunciones, matrimonios y crecimiento vegetativo (MNP)",
+      "description": {
+        "es": "Serie anual desde 1996 de nacidos vivos por residencia materna, fallecidos por lugar de residencia, crecimiento vegetativo (nacimientos menos defunciones), matrimonios por residencia y muertes fetales tardías para todos los municipios de España. Sirve para seguir la evolución de la natalidad, la mortalidad y el saldo natural durante tres décadas.",
+        "en": "Annual series since 1996 of live births (by mother's residence), deaths (by residence), natural population change (births minus deaths), marriages (by residence) and late fetal deaths for every municipality in Spain. It tracks fertility, mortality and natural balance across three decades."
+      },
+      "processing": {
+        "es": "Del Movimiento Natural de la Población (MNP, resumen municipal desde 1996) del INE, tabla 82140, sin censuras. Se conservan los municipios históricos fusionados en sus años de vigencia para que los totales agregados a provincia, comunidad autónoma y España sean exactos. Comprobado que el crecimiento vegetativo coincide exactamente con nacimientos menos defunciones en todos los niveles y años.",
+        "en": "From INE's Vital Statistics (Movimiento Natural de la Población, municipal summary since 1996), table 82140, with no suppressions. Historically merged municipalities are kept in their active years so aggregated province, autonomous community and Spain totals remain exact. Verified that natural balance equals births minus deaths across every level and year."
+      },
+      "keywords": {
+        "es": ["nacimientos", "defunciones", "mortalidad", "natalidad", "matrimonios", "crecimiento vegetativo", "MNP", "movimiento natural"],
+        "en": ["births", "deaths", "mortality", "natality", "marriages", "natural balance", "vital statistics", "MNP"]
+      },
+      "publisher": {"name": "INE", "url": "https://www.ine.es"},
+      "source": {
+        "kind": "ine_table",
+        "operation": "Movimiento Natural de la Población (MNP)",
+        "tables": [82140],
+        "method": "municipal counts as published, aggregated up to provinces, autonomous communities and Spain; checked that natural_balance equals births minus deaths"
+      },
+      "license": {
+        "id": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "terms_url": "https://ine.es/dyngs/AYU/index.htm?cid=125",
+        "attribution": "Elaboración propia con datos extraídos del sitio web del INE: www.ine.es"
+      },
+      "measure": {"id": "vital_events", "unit": "fenómenos", "aggregation": "sum"},
+      "dimensions": ["vital_event"],
+      "base_level": "municipality",
+      "levels": ["municipality", "province", "autonomous_community", "country"],
+      "periods": "1996–2025",
+      "validity": {"kind": "yearly", "as_of": "calendar year"},
+      "output": "processed/demography_vital/vital_events_mnp/{level}.parquet"
+    }
+  ],
+  "variables": [
+    {
+      "id": "migration_balance",
+      "topic": "mobility",
+      "label": {"es": "Saldo migratorio", "en": "Migration balance"},
+      "description": {
+        "es": "Diferencia anual entre inmigraciones y emigraciones (total, con el extranjero o con otros municipios de España), por sexo, según la EMCR del INE. Positivo significa ganancia neta de población; negativo, pérdida neta.",
+        "en": "Annual difference between inflows and outflows (total, international or inter-municipal within Spain), by sex, from INE's EMCR. Positive values mean net population gain; negative values mean net loss."
+      },
+      "unit": "personas",
+      "kind": "count",
+      "palette": "diverging",
+      "options": [
+        {
+          "dimension": "migration_scope",
+          "values": ["total", "external", "internal"],
+          "default": "total"
+        },
+        {
+          "dimension": "sex",
+          "values": ["total", "male", "female"],
+          "default": "total"
+        }
+      ],
+      "facets": [
+        {
+          "id": "emcr",
+          "label": {"es": "EMCR", "en": "EMCR"},
+          "dataset": "migrations_emcr",
+          "numerator": {"migration_scope": "$migration_scope", "sex": "$sex"}
+        }
+      ]
+    },
+    {
+      "id": "migration_balance_rate",
+      "topic": "mobility",
+      "label": {"es": "Saldo migratorio por 1.000 habitantes", "en": "Migration balance per 1,000 residents"},
+      "description": {
+        "es": "Saldo migratorio anual (total, exterior o interior) por cada 1.000 habitantes de la población oficial del mismo año y sexo. Permite comparar la intensidad migratoria entre municipios de distinto tamaño.",
+        "en": "Annual net migration (total, external or internal) per 1,000 residents of the same year and sex (official population). Allows comparing migration intensity across municipalities of different sizes."
+      },
+      "unit": "por 1.000 hab.",
+      "kind": "ratio",
+      "scale": 1000,
+      "palette": "diverging",
+      "options": [
+        {
+          "dimension": "migration_scope",
+          "values": ["total", "external", "internal"],
+          "default": "total"
+        },
+        {
+          "dimension": "sex",
+          "values": ["total", "male", "female"],
+          "default": "total"
+        }
+      ],
+      "facets": [
+        {
+          "id": "emcr",
+          "label": {"es": "EMCR", "en": "EMCR"},
+          "dataset": "migrations_emcr",
+          "numerator": {"migration_scope": "$migration_scope", "sex": "$sex"},
+          "denominator": {"dataset": "population_official", "filter": {"sex": "$sex"}}
+        }
+      ]
+    },
+    {
+      "id": "births",
+      "topic": "demography",
+      "label": {"es": "Nacimientos", "en": "Births"},
+      "description": {
+        "es": "Nacidos vivos anuales según el municipio de residencia de la madre (Movimiento Natural de la Población, INE), desde 1996.",
+        "en": "Annual live births by municipality of mother's residence (INE Vital Statistics, MNP), since 1996."
+      },
+      "unit": "nacimientos",
+      "kind": "count",
+      "facets": [
+        {
+          "id": "mnp",
+          "label": {"es": "MNP", "en": "MNP"},
+          "dataset": "vital_events_mnp",
+          "numerator": {"vital_event": "births"}
+        }
+      ]
+    },
+    {
+      "id": "birth_rate",
+      "topic": "demography",
+      "label": {"es": "Tasa bruta de natalidad", "en": "Crude birth rate"},
+      "description": {
+        "es": "Nacidos vivos anuales por cada 1.000 habitantes (cifras oficiales de población del mismo año), desde 1996.",
+        "en": "Annual live births per 1,000 residents (official population figures of the same year), since 1996."
+      },
+      "unit": "por 1.000 hab.",
+      "kind": "ratio",
+      "scale": 1000,
+      "facets": [
+        {
+          "id": "mnp",
+          "label": {"es": "MNP", "en": "MNP"},
+          "dataset": "vital_events_mnp",
+          "numerator": {"vital_event": "births"},
+          "denominator": {"dataset": "population_official", "filter": {"sex": "total"}}
+        }
+      ]
+    },
+    {
+      "id": "deaths",
+      "topic": "demography",
+      "label": {"es": "Defunciones", "en": "Deaths"},
+      "description": {
+        "es": "Fallecidos anuales según el municipio de residencia (Movimiento Natural de la Población, INE), desde 1996.",
+        "en": "Annual deaths by municipality of residence (INE Vital Statistics, MNP), since 1996."
+      },
+      "unit": "defunciones",
+      "kind": "count",
+      "facets": [
+        {
+          "id": "mnp",
+          "label": {"es": "MNP", "en": "MNP"},
+          "dataset": "vital_events_mnp",
+          "numerator": {"vital_event": "deaths"}
+        }
+      ]
+    },
+    {
+      "id": "death_rate",
+      "topic": "demography",
+      "label": {"es": "Tasa bruta de mortalidad", "en": "Crude death rate"},
+      "description": {
+        "es": "Fallecidos anuales por cada 1.000 habitantes (cifras oficiales de población del mismo año), desde 1996.",
+        "en": "Annual deaths per 1,000 residents (official population figures of the same year), since 1996."
+      },
+      "unit": "por 1.000 hab.",
+      "kind": "ratio",
+      "scale": 1000,
+      "facets": [
+        {
+          "id": "mnp",
+          "label": {"es": "MNP", "en": "MNP"},
+          "dataset": "vital_events_mnp",
+          "numerator": {"vital_event": "deaths"},
+          "denominator": {"dataset": "population_official", "filter": {"sex": "total"}}
+        }
+      ]
+    },
+    {
+      "id": "natural_balance",
+      "topic": "demography",
+      "label": {"es": "Crecimiento vegetativo", "en": "Natural population change"},
+      "description": {
+        "es": "Diferencia anual entre nacidos vivos y defunciones (Movimiento Natural de la Población, INE), desde 1996. Valores positivos indican más nacimientos que muertes; negativos, saldo natural desfavorable.",
+        "en": "Annual difference between live births and deaths (INE Vital Statistics, MNP), since 1996. Positive values mean more births than deaths; negative values mean natural population decline."
+      },
+      "unit": "personas",
+      "kind": "count",
+      "palette": "diverging",
+      "facets": [
+        {
+          "id": "mnp",
+          "label": {"es": "MNP", "en": "MNP"},
+          "dataset": "vital_events_mnp",
+          "numerator": {"vital_event": "natural_balance"}
+        }
+      ]
+    },
+    {
+      "id": "natural_balance_rate",
+      "topic": "demography",
+      "label": {"es": "Tasa de crecimiento vegetativo", "en": "Rate of natural population change"},
+      "description": {
+        "es": "Crecimiento vegetativo anual (nacimientos menos defunciones) por cada 1.000 habitantes (cifras oficiales de población del mismo año), desde 1996.",
+        "en": "Annual natural population change (births minus deaths) per 1,000 residents (official population figures of the same year), since 1996."
+      },
+      "unit": "por 1.000 hab.",
+      "kind": "ratio",
+      "scale": 1000,
+      "palette": "diverging",
+      "facets": [
+        {
+          "id": "mnp",
+          "label": {"es": "MNP", "en": "MNP"},
+          "dataset": "vital_events_mnp",
+          "numerator": {"vital_event": "natural_balance"},
+          "denominator": {"dataset": "population_official", "filter": {"sex": "total"}}
+        }
+      ]
+    },
+    {
+      "id": "marriages",
+      "topic": "demography",
+      "label": {"es": "Matrimonios", "en": "Marriages"},
+      "description": {
+        "es": "Matrimonios anuales según el municipio donde los cónyuges han fijado su residencia (Movimiento Natural de la Población, INE), desde 1996.",
+        "en": "Annual marriages by municipality of residence established by the spouses (INE Vital Statistics, MNP), since 1996."
+      },
+      "unit": "matrimonios",
+      "kind": "count",
+      "facets": [
+        {
+          "id": "mnp",
+          "label": {"es": "MNP", "en": "MNP"},
+          "dataset": "vital_events_mnp",
+          "numerator": {"vital_event": "marriages"}
+        }
+      ]
+    },
+    {
+      "id": "marriage_rate",
+      "topic": "demography",
+      "label": {"es": "Tasa bruta de nupcialidad", "en": "Crude marriage rate"},
+      "description": {
+        "es": "Matrimonios anuales por cada 1.000 habitantes (cifras oficiales de población del mismo año), desde 1996.",
+        "en": "Annual marriages per 1,000 residents (official population figures of the same year), since 1996."
+      },
+      "unit": "por 1.000 hab.",
+      "kind": "ratio",
+      "scale": 1000,
+      "facets": [
+        {
+          "id": "mnp",
+          "label": {"es": "MNP", "en": "MNP"},
+          "dataset": "vital_events_mnp",
+          "numerator": {"vital_event": "marriages"},
+          "denominator": {"dataset": "population_official", "filter": {"sex": "total"}}
+        }
+      ]
+    }
+  ]
+}

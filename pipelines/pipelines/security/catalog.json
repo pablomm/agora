@@ -1,0 +1,210 @@
+{
+  "$comment": "Catalogue entries provided by the security pipeline (Ministerio del Interior — Balance de Criminalidad), to be ingested into the Agora catalogue. Run details are in meta.json.",
+  "topics": [
+    {
+      "id": "security",
+      "label": {"es": "Seguridad", "en": "Safety"},
+      "position": 0
+    }
+  ],
+  "dimensions": [
+    {
+      "id": "crime_type",
+      "label": {"es": "Tipología penal", "en": "Offence category"},
+      "values": {
+        "total": "Total infracciones penales",
+        "conventional": "Criminalidad convencional",
+        "homicide": "Homicidios dolosos y asesinatos consumados",
+        "attempted_homicide": "Homicidios dolosos y asesinatos en grado tentativa",
+        "assault_injury": "Lesiones y riña tumultuaria",
+        "kidnapping": "Secuestro",
+        "sexual_offenses": "Delitos contra la libertad sexual",
+        "sexual_assault_penetration": "Agresión sexual con penetración",
+        "other_sexual_offenses": "Resto de delitos contra la libertad sexual",
+        "violent_robbery": "Robos con violencia e intimidación",
+        "burglary": "Robos con fuerza en domicilios, establecimientos y otras instalaciones",
+        "burglary_dwellings": "Robos con fuerza en domicilios",
+        "theft": "Hurtos",
+        "vehicle_theft": "Sustracciones de vehículos",
+        "drug_trafficking": "Tráfico de drogas",
+        "other_conventional": "Resto de criminalidad convencional",
+        "cybercrime": "Cibercriminalidad",
+        "cyber_fraud": "Estafas informáticas",
+        "other_cybercrime": "Otros ciberdelitos"
+      },
+      "order": [
+        "total",
+        "conventional",
+        "homicide",
+        "attempted_homicide",
+        "assault_injury",
+        "kidnapping",
+        "sexual_offenses",
+        "sexual_assault_penetration",
+        "other_sexual_offenses",
+        "violent_robbery",
+        "burglary",
+        "burglary_dwellings",
+        "theft",
+        "vehicle_theft",
+        "drug_trafficking",
+        "other_conventional",
+        "cybercrime",
+        "cyber_fraud",
+        "other_cybercrime"
+      ],
+      "parents": {
+        "homicide": "conventional",
+        "attempted_homicide": "conventional",
+        "assault_injury": "conventional",
+        "kidnapping": "conventional",
+        "sexual_offenses": "conventional",
+        "sexual_assault_penetration": "sexual_offenses",
+        "other_sexual_offenses": "sexual_offenses",
+        "violent_robbery": "conventional",
+        "burglary": "conventional",
+        "burglary_dwellings": "burglary",
+        "theft": "conventional",
+        "vehicle_theft": "conventional",
+        "drug_trafficking": "conventional",
+        "other_conventional": "conventional",
+        "cyber_fraud": "cybercrime",
+        "other_cybercrime": "cybercrime"
+      }
+    }
+  ],
+  "datasets": [
+    {
+      "id": "crime_balance",
+      "title": "Balance de Criminalidad anual por tipología penal (Ministerio del Interior)",
+      "description": {
+        "es": "Infracciones penales conocidas por las Fuerzas y Cuerpos de Seguridad (Policía Nacional, Guardia Civil, Mossos d'Esquadra, Ertzaintza, Policía Foral de Navarra y policías locales) en el año completo (enero–diciembre), por tipología penal, desde 2016 hasta 2025. Cubre España, todas las comunidades autónomas, las 52 provincias y los municipios mayores de 20.000 habitantes desde 2021 (mayores de 30.000 en 2016–2020).",
+        "en": "Criminal offences recorded by Spanish law enforcement agencies (National Police, Civil Guard, regional and local police) over the full calendar year (January–December), by offence category, from 2016 to 2025. Covers Spain, all 19 autonomous communities and cities, all 52 provinces, and municipalities over 20,000 residents from 2021 onwards (over 30,000 in 2016–2020)."
+      },
+      "processing": {
+        "es": "De los balances de criminalidad del cuarto trimestre (enero–diciembre) del Portal Estadístico de Criminalidad del Ministerio del Interior (motor jaxiPx, formato csv_bdsc). Se ingieren únicamente balances anuales completos de 4º trimestre (y no los trimestres 1º–3º acumulados en el año) para que las cifras y tasas por 1.000 habitantes sean comparables entre años. Para cada año se toma la edición de 4º trimestre más reciente que lo publica (cifras consolidadas). El desglose de cibercriminalidad (estafas informáticas y otros ciberdelitos) y criminalidad convencional está disponible para 2019 y 2021–2025; el total y las 13 tipologías convencionales específicas cubren 2016–2025. Todos los niveles se ingieren tal como los publica el Ministerio, sin imputar ni sumar municipios parciales.",
+        "en": "From the fourth-quarter full-year (January–December) Criminality Balances of the Ministry of the Interior's Statistical Portal (jaxiPx csv_bdsc exports). Only full-year Q4 balances are ingested (excluding cumulative Q1–Q3 year-to-date tables) so annual counts and rates per 1,000 residents remain comparable across years. Each year uses the latest Q4 edition publishing it (consolidated figures). Cybercrime (cyber fraud and other cybercrime) and conventional subtotals are available for 2019 and 2021–2025; total offences and 13 specific conventional categories span 2016–2025. All four territorial levels are taken directly as published without imputation."
+      },
+      "keywords": {
+        "es": ["criminalidad", "delitos", "infracciones penales", "seguridad", "cibercriminalidad", "robos", "hurtos", "homicidios", "Ministerio del Interior"],
+        "en": ["crime", "criminality", "offences", "safety", "cybercrime", "robbery", "theft", "homicide", "Ministry of the Interior"]
+      },
+      "publisher": {"name": "Ministerio del Interior (SES)", "url": "https://estadisticasdecriminalidad.ses.mir.es"},
+      "source": {
+        "kind": "ses_jaxipx",
+        "operation": "Balance Trimestral de Criminalidad (4º Trimestre, enero–diciembre)",
+        "url": "https://estadisticasdecriminalidad.ses.mir.es/publico/portalestadistico/balances.html"
+      },
+      "license": {
+        "id": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Elaboración propia con datos del Portal Estadístico de Criminalidad, Ministerio del Interior (SES)"
+      },
+      "measure": {"id": "crime_offenses", "unit": "infracciones", "aggregation": "sum"},
+      "dimensions": ["crime_type"],
+      "base_level": "municipality",
+      "levels": ["municipality", "province", "autonomous_community", "country"],
+      "periods": "2016–2025",
+      "validity": {"kind": "yearly", "as_of": "full calendar year (January–December)"},
+      "output": "processed/security/crime_balance/{level}.parquet"
+    }
+  ],
+  "variables": [
+    {
+      "id": "crime_offenses",
+      "topic": "security",
+      "label": {"es": "Infracciones penales", "en": "Criminal offences"},
+      "description": {
+        "es": "Número anual (enero–diciembre) de infracciones penales conocidas por las Fuerzas y Cuerpos de Seguridad, en total o por tipología penal. A escala municipal solo se publican municipios de más de 20.000 habitantes desde 2021 (más de 30.000 en 2016–2020).",
+        "en": "Annual (January–December) count of criminal offences recorded by law enforcement, in total or by offence category. At municipal level, published for municipalities over 20,000 inhabitants from 2021 (over 30,000 in 2016–2020)."
+      },
+      "unit": "infracciones",
+      "kind": "count",
+      "options": [
+        {
+          "dimension": "crime_type",
+          "control": "select",
+          "values": [
+            "total",
+            "conventional",
+            "homicide",
+            "attempted_homicide",
+            "assault_injury",
+            "kidnapping",
+            "sexual_offenses",
+            "sexual_assault_penetration",
+            "other_sexual_offenses",
+            "violent_robbery",
+            "burglary",
+            "burglary_dwellings",
+            "theft",
+            "vehicle_theft",
+            "drug_trafficking",
+            "other_conventional",
+            "cybercrime",
+            "cyber_fraud",
+            "other_cybercrime"
+          ],
+          "default": "total"
+        }
+      ],
+      "facets": [
+        {
+          "id": "ses",
+          "label": {"es": "Ministerio del Interior (SES)", "en": "Ministry of the Interior (SES)"},
+          "dataset": "crime_balance",
+          "numerator": {"crime_type": "$crime_type"}
+        }
+      ]
+    },
+    {
+      "id": "crime_rate",
+      "topic": "security",
+      "label": {"es": "Tasa de criminalidad por 1.000 habitantes", "en": "Crime rate per 1,000 residents"},
+      "description": {
+        "es": "Infracciones penales anuales (enero–diciembre) por cada 1.000 habitantes (cifras oficiales de población del mismo año), en total o por tipología penal. En destinos turísticos muy visitados o centros comerciales y de transporte la tasa sobre población residente resulta elevada por la población flotante.",
+        "en": "Annual criminal offences (January–December) per 1,000 residents (official population of the same year), in total or by offence category. Major tourist destinations and transit hubs show higher resident-based rates due to transient visitor populations."
+      },
+      "unit": "infracciones por 1.000 hab.",
+      "kind": "ratio",
+      "scale": 1000,
+      "options": [
+        {
+          "dimension": "crime_type",
+          "control": "select",
+          "values": [
+            "total",
+            "conventional",
+            "homicide",
+            "attempted_homicide",
+            "assault_injury",
+            "kidnapping",
+            "sexual_offenses",
+            "sexual_assault_penetration",
+            "other_sexual_offenses",
+            "violent_robbery",
+            "burglary",
+            "burglary_dwellings",
+            "theft",
+            "vehicle_theft",
+            "drug_trafficking",
+            "other_conventional",
+            "cybercrime",
+            "cyber_fraud",
+            "other_cybercrime"
+          ],
+          "default": "total"
+        }
+      ],
+      "facets": [
+        {
+          "id": "ses",
+          "label": {"es": "Ministerio del Interior (SES)", "en": "Ministry of the Interior (SES)"},
+          "dataset": "crime_balance",
+          "numerator": {"crime_type": "$crime_type"},
+          "denominator": {"dataset": "population_official", "filter": {"sex": "total"}}
+        }
+      ]
+    }
+  ]
+}

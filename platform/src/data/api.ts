@@ -1,4 +1,27 @@
 import { config } from '../app/config'
+import type {
+  AgentRunRecord,
+  AgentSweepResult,
+  AlertDetail,
+  AlertItem,
+  AlertStatus,
+  BoeEventItem,
+  CompanyItem,
+  ContractDetail,
+  ContractItem,
+  CoverageResponse,
+  ElectoralCandidacyItem,
+  EntityDossier,
+  GraphExploreResponse,
+  InvestigationSummary,
+  OrganismItem,
+  PagedResponse,
+  PublicOfficialItem,
+  ScheduledJob,
+  SearchResponse,
+  SubsidyItem,
+  TerritoryInvestigationSummary,
+} from '../investigation/types'
 
 /** A statistical level of the API (census_section … country). */
 export type DataLevel = 'census_section' | 'census_district' | 'municipality' | 'province' | 'autonomous_community' | 'country'
@@ -341,4 +364,116 @@ export function matchPeriod(periods: number[], chosen: number | undefined): numb
     if (sameYear.length) return Math.max(...sameYear)
   }
   return Math.max(...periods)
+}
+
+type QueryParams = Record<string, string | number | boolean | undefined | null>
+
+function buildUrl(path: string, params: QueryParams = {}): string {
+  const url = new URL(path, config.api.url)
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== null && value !== '') {
+      url.searchParams.set(key, String(value))
+    }
+  }
+  return url.toString()
+}
+
+async function fetchFresh<T>(path: string, params: QueryParams = {}, signal?: AbortSignal): Promise<T> {
+  const response = await fetch(buildUrl(path, params), { signal })
+  if (!response.ok) {
+    const detail = await response.json().catch(() => ({}))
+    throw new Error(`${response.status} ${(detail as { detail?: string }).detail ?? response.statusText}`)
+  }
+  return response.json() as Promise<T>
+}
+
+async function sendJson<T>(method: 'POST' | 'PATCH', path: string, body?: unknown): Promise<T> {
+  const response = await fetch(buildUrl(path), {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  })
+  if (!response.ok) {
+    const detail = await response.json().catch(() => ({}))
+    throw new Error(`${response.status} ${(detail as { detail?: string }).detail ?? response.statusText}`)
+  }
+  return response.json() as Promise<T>
+}
+
+export const investigationApi = {
+  summary: () => fetchFresh<InvestigationSummary>('/investigation/summary'),
+  coverage: () => fetchFresh<CoverageResponse>('/investigation/coverage'),
+  search: (params: { q: string; kind?: string; ccaa?: string; limit?: number }) =>
+    fetchFresh<SearchResponse>('/investigation/search', params),
+  contracts: (params: {
+    q?: string
+    ccaa?: string
+    scope?: string
+    organism_id?: string
+    company_id?: string
+    minor_only?: boolean
+    year?: number
+    limit?: number
+    offset?: number
+  }) => fetchFresh<PagedResponse<ContractItem>>('/investigation/contracts', params),
+  contractDetail: (id: string) => fetchFresh<ContractDetail>(`/investigation/contracts/${encodeURIComponent(id)}`),
+  subsidies: (params: {
+    q?: string
+    ccaa?: string
+    scope?: string
+    organism_id?: string
+    company_id?: string
+    masked_only?: boolean
+    limit?: number
+    offset?: number
+  }) => fetchFresh<PagedResponse<SubsidyItem>>('/investigation/subsidies', params),
+  boe: (params: { q?: string; gazette?: string; event_type?: string; limit?: number; offset?: number }) =>
+    fetchFresh<PagedResponse<BoeEventItem>>('/investigation/boe', params),
+  companies: (params: { q?: string; status?: string; limit?: number; offset?: number }) =>
+    fetchFresh<PagedResponse<CompanyItem>>('/investigation/companies', params),
+  organisms: (params: { q?: string; ccaa?: string; admin_level?: string; limit?: number; offset?: number }) =>
+    fetchFresh<PagedResponse<OrganismItem>>('/investigation/organisms', params),
+  electoral: (params: { q?: string; election_type?: string; year?: number; territory_id?: string; limit?: number; offset?: number }) =>
+    fetchFresh<PagedResponse<ElectoralCandidacyItem>>('/investigation/electoral', params),
+  officials: (params: { q?: string; category?: string; active_only?: boolean; limit?: number; offset?: number }) =>
+    fetchFresh<PagedResponse<PublicOfficialItem>>('/investigation/officials', params),
+  entityDossier: (kind: string, id: string) =>
+    fetchFresh<EntityDossier>(`/investigation/entities/${encodeURIComponent(kind)}/${encodeURIComponent(id)}`),
+  territorySummary: (id: string, signal?: AbortSignal) =>
+    fetchFresh<TerritoryInvestigationSummary>(`/investigation/territories/${encodeURIComponent(id)}/summary`, {}, signal),
+  exploreLinks: (params: { node_type: string; node_id: string; max_hops?: number; include_inferred?: boolean; limit?: number }) =>
+    fetchFresh<GraphExploreResponse>('/investigation/links/explore', params),
+  alerts: (params: { severity?: string; status?: string; pattern_type?: string; limit?: number; offset?: number }) =>
+    fetchFresh<PagedResponse<AlertItem>>('/investigation/alerts', params),
+  alertDetail: (id: string) => fetchFresh<AlertDetail>(`/investigation/alerts/${encodeURIComponent(id)}`),
+  updateAlertStatus: (id: string, status: AlertStatus) =>
+    sendJson<AlertItem>('PATCH', `/investigation/alerts/${encodeURIComponent(id)}`, { status }),
+  runAgents: (body: {
+    prompt?: string
+    investigate?: boolean
+    async_run?: boolean
+    max_scripts?: number
+    max_alerts_to_investigate?: number
+  }) => sendJson<AgentSweepResult>('POST', '/investigation/agents/run', body),
+  investigateAlert: (id: string) => sendJson<Record<string, unknown>>('POST', `/investigation/alerts/${encodeURIComponent(id)}/investigate`),
+  runs: (limit = 20) => fetchFresh<PagedResponse<AgentRunRecord>>('/investigation/runs', { limit }),
+  runDetail: (id: string) => fetchFresh<AgentRunRecord & { scripts?: unknown[] }>(`/investigation/runs/${encodeURIComponent(id)}`),
+  schedules: () => fetchFresh<{ items: ScheduledJob[] }>('/investigation/schedules'),
+  createSchedule: (body: {
+    name: string
+    job_type: string
+    interval_minutes: number
+    config?: Record<string, unknown>
+    enabled?: boolean
+  }) => sendJson<ScheduledJob>('POST', '/investigation/schedules', body),
+  updateSchedule: (
+    id: string,
+    body: {
+      name?: string
+      enabled?: boolean
+      interval_minutes?: number
+      config?: Record<string, unknown>
+      run_now?: boolean
+    },
+  ) => sendJson<ScheduledJob>('PATCH', `/investigation/schedules/${encodeURIComponent(id)}`, body),
 }
